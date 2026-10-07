@@ -92,14 +92,14 @@ function hookWorld() {
     v.set(-1, 1, -1, 'emerald'); v.set(1, 1, 1, 'emerald');
     tree(v, D - 3, 1, -4, 5, 4); tree(v, -D - 2, 1, 2, 6, 5); tree(v, 2, 1, -D - 2, 7, 4); tree(v, -3, 1, 3, 8, 4); tree(v, 3, 1, D + 2, 9, 4);
     for (let x = 6; x <= D - 5; x++) v.set(x, 0, 0, 'wool_blue');
-    v.set(D + 3, 1, 2, 'dark_planks'); v.set(D + 3, 2, 2, 'lantern');
     v.set(2, 1, -3, 'dark_planks'); v.set(2, 2, -3, 'lantern');
     st.add(buildVoxelMesh(v));
     st.add(decoMesh([
       ...scatterDeco(v, D + 0.5, 0.5, 4.8, 3, 0.22, (x, z) => Math.abs(x - D - 1) < 3 && Math.abs(z) < 2.5),
       ...scatterDeco(v, 0.5, D + 0.5, 4.2, 4, 0.18), ...scatterDeco(v, -D + 0.5, 0.5, 4.2, 5, 0.18), ...scatterDeco(v, 0.5, -D + 0.5, 4.2, 6, 0.18),
       ...scatterDeco(v, 0.5, 0.5, 5.4, 7, 0.12, (x, z) => Math.abs(x) < 2 && Math.abs(z) < 2)]));
-    lamp(st, D + 3.5, 2.5, 2.5); lamp(st, 2.5, 2.5, -2.5);
+    { const l = new THREE.PointLight('#ffb070', 12, 12, 1.5); l.position.set(D + 3.2, 3.2, -2.6); st.add(l); }
+    lamp(st, 2.5, 2.5, -2.5);
     for (const [x, z] of [[0.5, D + 3], [-D - 2, 0.5], [0.5, -D - 3]]) lamp(st, x, 2, z, '#ffb070', 8, 9);
     for (const [x, z] of [[8.5, 8.5], [-7.5, 8.5], [-7.5, -7.5], [8.5, -7.5]]) { const gl = makeGlow('#5fe8de', 2.2, 0.5); gl.position.set(x, 1.5, z); st.add(gl); }
     const bed = makeBed('red'); at(bed, D + 1, 1, 0.5); st.add(bed);
@@ -149,8 +149,8 @@ SCENES.hook = {
     // 镜头：近景 → 拉起成全景 → 缓慢环绕
     const t0 = L('L02').start - 0.25;
     shot(st, t, [
-      [0, [D - 3.4, 3.7, 7.2, D + 1.3, 1.25, -0.2, 34]],
-      [t0, [D - 2.6, 3.3, 6.2, D + 1.3, 1.25, -0.2, 34]],
+      [0, [D - 3.4, 3.5, 7.2, D + 1.3, 1.75, -0.2, 34]],
+      [t0, [D - 2.6, 3.2, 6.2, D + 1.3, 1.7, -0.2, 34]],
       [t0 + 3.2, [30, 25, 33, 1.5, 0, 0, 40]],
       [12, [37, 22, 16, 0.5, 0, 0, 40]],
     ], E.inOutCubic);
@@ -169,7 +169,7 @@ SCENES.hook = {
     }
     titleLockup(g, t, L('L02').start + 0.45, L('L03').start + 0.3, '起床战争', 'BED WARS', { y: 300 });
     if (t > L('L03').start - 0.1) {
-      dim(g, 0.5 * prog(t, L('L03').start - 0.1, 0.5));
+      dim(g, 0.3 * prog(t, L('L03').start - 0.1, 0.5));
       const t3 = wordTime('L03', '既不叫');
       const names = [['Rush ?', -520, -150], ['BedWars ?', 520, -150], ['EggWars ?', -520, 130], ['起床战争 ?', 520, 130]];
       names.forEach(([n, dx, dy], i) => {
@@ -313,11 +313,11 @@ SCENES.bed = {
     const t0 = L('L08').start;
     const beat = 1 + 0.08 * Math.max(0, Math.sin((t - t0) * 7));
     const hk = E.outBack(prog(t, t0 + 0.15, 0.6));
-    S.heart.position.set(0.5, 3.4 + Math.sin(t * 1.5) * 0.12, 0.5); S.heart.rotation.y = Math.sin(t * 0.8) * 0.6;
-    S.heart.scale.setScalar(2.4 * hk * beat + 0.0001);
-    S.gl.position.set(0.5, 3.4, 0.4); S.gl.material.opacity = 0.55 * hk;
+    S.heart.position.set(0.5, 2.85 + Math.sin(t * 1.5) * 0.1, 0.5); S.heart.rotation.y = Math.sin(t * 0.8) * 0.6;
+    S.heart.scale.setScalar(1.8 * hk * beat + 0.0001);
+    S.gl.position.set(0.5, 2.85, 0.4); S.gl.material.opacity = 0.55 * hk;
     const a0 = -0.5 + (t - t0) * 0.15;
-    S.st.look([0.5 + Math.sin(a0) * 8, 3.4, 0.5 + Math.cos(a0) * 8], [0.5 - Math.cos(a0) * 2.2, 2.1, 0.5 + Math.sin(a0) * 2.2], 34);
+    S.st.look([0.5 + Math.sin(a0) * 8.5, 3.6, 0.5 + Math.cos(a0) * 8.5], [0.5 - Math.cos(a0) * 2.2, 2.35, 0.5 + Math.sin(a0) * 2.2], 34);
     return S.st;
   },
   overlay(g, t, s, st) {
@@ -542,14 +542,15 @@ function germanyMaps() {
     const st = new Stage({ preset: 'day', focus: [0, 0, -4], shadowSpan: 26, cloudY: 30 });
     const tops = [['grass', 'dirt'], ['sandstone', 'sandstone'], ['end_stone', 'end_stone'], ['snow', 'stone'], ['clay', 'clay'], ['bricks', 'stone'], ['obsidian', 'stone_dark']];
     const maps = tops.map(([top, mid], i) => {
-      const a = (i - 3) * 0.36;
-      const x = Math.sin(a) * 15, z = -Math.cos(a) * 15 + 6;
+      const a = (i - 3) * 0.08;
+      const x = (i - 3) * 7.6, z = -6;
       const v = new Voxels(); island(v, 0.5, 0, 0.5, 2.8, 140 + i, { top, mid, depth: 4 });
       if (i % 2 === 0) tree(v, -1, 1, -1, 150 + i, 3);
       const g = new THREE.Group();
       g.add(buildVoxelMesh(v));
       const b = makeBed(['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'cyan'][i]); at(b, 1, 1, 1.0, 0.4); g.add(b.group);
       g.position.set(x, 0, z); g.rotation.y = -a;
+      g.userData.y0 = g.position.y;
       st.add(g);
       return g;
     });
@@ -601,25 +602,25 @@ SCENES.germany = {
     if (ph === 'name') {
       const S = once('germany-name', () => {
         const st = new Stage({ preset: 'dusk', focus: [0, 0, 0], shadowSpan: 20, cloudY: 24 });
-        const v = new Voxels(); island(v, 0.5, 0, 0.5, 6, 180); tree(v, -4, 1, -2, 181, 5);
+        const v = new Voxels(); island(v, 0.5, 0, 0.5, 6, 180);
         st.add(buildVoxelMesh(v)); st.add(decoMesh(scatterDeco(v, 0.5, 0.5, 6, 182, 0.2)));
-        const word = voxelText('BedWars', { block: 'gold', size: 0.62, seed: 5 }); word.mesh.position.set(0.5, 6.4, -1); st.add(word.mesh);
+        const word = voxelText('BedWars', { block: 'gold', size: 0.3, seed: 5 }); word.mesh.position.set(0.5, 5.8, 1); st.add(word.mesh);
         const bed = makeBed('red'); at(bed, 0.5, 1, 1.5, 0); st.add(bed);
         lamp(st, -3, 2.2, 3, '#ffb070', 10, 10);
         const fx = new Bursts(200); st.add(fx.mesh);
-        fx.add(L('L16').start + 1.2, [0.5, 6.4, -1], { n: 60, speed: 6, gravity: 6, size: 0.1, colors: ['#ffd24d', '#ffffff', '#ff8a3a'], seed: 21, life: 1.4 });
+        fx.add(L('L16').start + 1.2, [0.5, 5.8, 1], { n: 60, speed: 6, gravity: 6, size: 0.1, colors: ['#ffd24d', '#ffffff', '#ff8a3a'], seed: 21, life: 1.4 });
         return { st, word, fx };
       });
       S.word.update(t, L('L16').start + 0.2, 1.0, 0.7);
       S.fx.update(t);
-      shot(S.st, t, [[s.start, [0.5, 3.2, 17, 0.5, 5.4, -1, 38]], [L('L17').start, [3.5, 4.2, 14, 0.5, 5.6, -1, 38]]], E.inOutSine);
+      shot(S.st, t, [[s.start, [0.5, 3.4, 19, 0.5, 4.8, -1, 38]], [L('L17').start, [3.0, 4.2, 16.5, 0.5, 4.9, -1, 38]]], E.inOutSine);
       return S.st;
     }
     if (ph === 'maps' || ph === 'forum') {
       const S = germanyMaps();
       const tf = wordTime('L17', 'GommeHD');
-      S.maps.forEach((m, i) => { const k = E.outBack(prog(t, tf + i * 0.22, 0.6)); m.position.y = ph === 'forum' ? 0 : lerp(-26, 0, k); m.visible = ph === 'forum' || k > 0; m.rotation.y += 0; });
-      if (ph === 'maps') shot(S.st, t, [[L('L17').start, [0, 11, 30, 0, 1, -4, 44]], [L('L18').start, [0, 9, 25, 0, 1, -5, 44]]], E.inOutSine);
+      S.maps.forEach((m, i) => { const k = E.outBack(prog(t, tf + i * 0.22, 0.6)); m.position.y = ph === 'forum' ? m.userData.y0 : lerp(m.userData.y0 - 26, m.userData.y0, k); m.visible = ph === 'forum' || k > 0; m.rotation.y += 0; });
+      if (ph === 'maps') shot(S.st, t, [[L('L17').start, [0, 11, 36, 0, 5.0, -6, 44]], [L('L18').start, [0, 10, 33, 0, 4.8, -6, 44]]], E.inOutSine);
       else orbit(S.st, [0, 1, -4], 30, 10, (t - L('L18').start) * 0.04, 44);
       return S.st;
     }
@@ -646,8 +647,8 @@ SCENES.germany = {
         [['#111', 0], ['#dd2b2b', 1], ['#ffce00', 2]].forEach(([c, i]) => { g.fillStyle = c; g.globalAlpha = prog(t, tg, 0.3); g.fillRect(430, 856 + i * 22, 90, 18); g.globalAlpha = 1; });
       }
     } else if (t < L('L18').start - 0.08) {
-      O.dateCard(g, t, wordTime('L17', '2014'), 120, 300, '2014.06.18', 'BEDWARS 上线');
-      lowerThird(g, t, wordTime('L17', 'GommeHD'), L('L18').start - 0.1, 'GommeHD.net', '德国服务器 · 正式上线 BedWars', { y: 470, size: 56 });
+      O.dateCard(g, t, wordTime('L17', '2014'), 120, 250, '2014.06.18', 'BEDWARS 上线');
+      lowerThird(g, t, wordTime('L17', 'GommeHD'), L('L18').start - 0.1, 'GommeHD.net', '德国服务器 · 正式上线 BedWars', { x: 1000, y: 250, size: 56 });
       const tf = wordTime('L17', '首发');
       if (t > tf) { const k = E.outBack(prog(t, tf, 0.4)); g.save(); g.translate(W / 2, 880); g.scale(k, k); O.chip(g, 0, 0, '首发 7 张地图', { size: 44, align: 'center', color: O.COL.gold }); g.restore(); }
       const S = germanyMaps();
@@ -793,9 +794,9 @@ function ycWorld() {
     const R = rng(204);
     for (let i = 0; i < 64; i++) { const a = R() * Math.PI * 2, r = 1.5 + Math.sqrt(R()) * 6.2; spots.push([0.5 + Math.cos(a) * r, 1, 0.5 + Math.sin(a) * r, R() * Math.PI * 2, ['red', 'blue', 'green', 'yellow'][i % 4]]); }
     const crowd = makeCrowd(spots, 7); st.add(crowd);
-    const word = voxelText('起床战争', { block: 'gold', size: 0.55, seed: 8 }); word.mesh.position.set(0.5, 7, -1); st.add(word.mesh);
+    const word = voxelText('起床战争', { block: 'gold', size: 0.28, seed: 8 }); word.mesh.position.set(0.5, 6.2, 7); st.add(word.mesh);
     const fx = new Bursts(220); st.add(fx.mesh);
-    fx.add(wordTime('L25', '起床战争') + 0.3, [0.5, 7, -1], { n: 70, speed: 6, gravity: 5, size: 0.1, colors: ['#ffd24d', '#ff7a3a', '#ffffff'], seed: 41, life: 1.5 });
+    fx.add(wordTime('L25', '起床战争') + 0.3, [0.5, 6.2, 7], { n: 70, speed: 6, gravity: 5, size: 0.1, colors: ['#ffd24d', '#ff7a3a', '#ffffff'], seed: 41, life: 1.5 });
     const bed = makeBed('red'); at(bed, 0.5, 1, 0.5, 0); st.add(bed);
     return { st, lamps, crowd, word, fx, bed, n: spots.length };
   });
@@ -819,7 +820,7 @@ SCENES.china_yc = {
     if (ph === 'down') st.setPreset(mixPreset('red', 'night', prog(t, tc, 0.8)));
     else if (st.preset !== 'red') st.setPreset('red');
     if (ph === 'intro') shot(st, t, [[s.start, [16, 9, 16, 0.5, 1.5, 0.5, 38]], [L('L25').start, [11, 6.5, 13, 0.5, 2, 0.5, 38]]], E.inOutSine);
-    else if (ph === 'name') shot(st, t, [[L('L25').start, [0.5, 6.8, 14, 0.5, 6.4, -1, 40]], [L('L26').start, [0.5, 7.2, 12.5, 0.5, 6.6, -1, 40]]], E.inOutSine);
+    else if (ph === 'name') shot(st, t, [[L('L25').start, [0.5, 6.0, 25, 0.5, 5.8, 5, 40]], [L('L26').start, [0.5, 6.4, 22.5, 0.5, 6.0, 5, 40]]], E.inOutSine);
     else orbit(st, [0.5, 1, 0.5], 19 - prog(t, L('L26').start, 8) * 3, 10, 0.6 + (t - L('L26').start) * 0.06, 40);
     return st;
   },
@@ -860,14 +861,14 @@ function hypLobby() {
     const st = new Stage({ preset: 'golden', focus: [0, 0, 0], shadowSpan: 24, cloudY: 30 });
     const v = new Voxels(); island(v, 0.5, 0, 0.5, 11, 210, { depth: 8 });
     v.fill(-3, 1, -3, 4, 1, 4, 'sandstone');
-    tree(v, -8, 1, -4, 211, 5); tree(v, 8, 1, -5, 212, 5); tree(v, -7, 1, 6, 213, 4); tree(v, 8, 1, 6, 214, 4);
+    tree(v, -8, 1, -6, 211, 5); tree(v, 8, 1, -7, 212, 5);
     st.add(buildVoxelMesh(v)); st.add(decoMesh(scatterDeco(v, 0.5, 0.5, 11, 215, 0.1, (x, z) => Math.hypot(x, z) < 6)));
-    const word = voxelText('Hypixel', { block: 'gold', size: 0.55, seed: 12 }); word.mesh.position.set(0.5, 7.5, -2); st.add(word.mesh);
+    const word = voxelText('Hypixel', { block: 'gold', size: 0.3, seed: 12 }); word.mesh.position.set(0.5, 7.2, 0.5); st.add(word.mesh);
     const spots = [], R = rng(216);
     for (let i = 0; i < 90; i++) { const a = R() * Math.PI * 2, r = 5 + Math.sqrt(R()) * 5.4; spots.push([0.5 + Math.cos(a) * r, 1, 0.5 + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), ['red', 'blue', 'green', 'yellow'][i % 4]]); }
     const crowd = makeCrowd(spots, 11); st.add(crowd);
     const fx = new Bursts(200); st.add(fx.mesh);
-    fx.add(wordTime('L28', 'Hypixel') + 0.2, [0.5, 7.5, -2], { n: 70, speed: 6, gravity: 5, size: 0.1, colors: ['#ffd24d', '#ffffff', '#ff8a3a'], seed: 51, life: 1.5 });
+    fx.add(wordTime('L28', 'Hypixel') + 0.2, [0.5, 7.2, 0.5], { n: 70, speed: 6, gravity: 5, size: 0.1, colors: ['#ffd24d', '#ffffff', '#ff8a3a'], seed: 51, life: 1.5 });
     return { st, word, crowd, fx };
   });
 }
@@ -879,8 +880,8 @@ function hypGallery() {
     st.add(buildVoxelMesh(v));
     const ped = new THREE.Group(); const pv = new Voxels(); pv.fill(-1, 0, -1, 1, 1, 1, 'gold'); ped.add(buildVoxelMesh(pv)); st.add(ped);
     const bed = makeBed('red'); at(bed, 0.5, 0, 0.5, 0.3); ped.add(bed.group);
-    const q1 = voxelText('?', { block: 'wool_white', size: 0.32, seed: 3 }); q1.mesh.position.set(-3.5, 3.2, 0.5); st.add(q1.mesh);
-    const q2 = voxelText('?', { block: 'wool_white', size: 0.32, seed: 4 }); q2.mesh.position.set(4.5, 3.2, 0.5); st.add(q2.mesh);
+    const q1 = voxelText('?', { block: 'wool_white', size: 0.17, seed: 3 }); q1.mesh.position.set(-3.5, 2.2, 0.5); st.add(q1.mesh);
+    const q2 = voxelText('?', { block: 'wool_white', size: 0.17, seed: 4 }); q2.mesh.position.set(4.5, 2.2, 0.5); st.add(q2.mesh);
     const glow = makeGlow('#ffd24d', 7, 0); st.add(glow);
     const spots = [[-3.5, 0x9fb4ff], [0.5, 0xffe2b0], [4.5, 0x9fb4ff]].map(([x, c]) => { const s = new THREE.SpotLight(c, 90, 22, 0.42, 0.6, 1.4); s.position.set(x, 10, 4); s.target.position.set(x, 1, 0.5); st.add(s); st.add(s.target); return s; });
     spots[1].castShadow = true;
@@ -948,7 +949,7 @@ SCENES.hypixel = {
       S.word.update(t, wordTime('L28', 'Hypixel') - 0.9, 1.0, 0.8);
       S.crowd.update(t, () => 1, 0.08);
       S.fx.update(t);
-      shot(S.st, t, [[s.start, [3, 2.6, 21, 0.5, 4, 0, 40]], [L('L29').start, [14, 13, 19, 0.5, 4.5, -1, 40]]], E.inOutCubic);
+      shot(S.st, t, [[s.start, [2, 3.4, 23, 0.5, 5.4, 0, 40]], [L('L29').start, [12, 12, 22, 0.5, 5.0, 0, 40]]], E.inOutCubic);
       return S.st;
     }
     if (ph === 'gallery') {

@@ -5,7 +5,7 @@
 //   node tools/render.mjs ep01-bedwars sheet 48             # 均匀抽 48 帧拼成联系表 → out/contact-sheet.jpg
 //   node tools/render.mjs ep01-bedwars cover                # 封面 → out/cover.png
 //   node tools/render.mjs ep01-bedwars cues                 # 导出音效提示点 → data/cues.json
-//   node tools/render.mjs ep01-bedwars frames [--fps 30] [--workers 4] [--from s] [--to s]   # 全片帧 → out/frames/
+//   node tools/render.mjs ep01-bedwars frames [--fps 30] [--workers 2] [--format jpg|png] [--from s] [--to s]   # 全片帧 → out/frames/
 //
 // 需要 playwright（本机全局安装的即可）与 Chromium。
 import http from 'node:http';
@@ -92,7 +92,7 @@ try {
     fs.writeFileSync(path.join(epdir, 'data', 'cues.json'), JSON.stringify(cues, null, 1));
     console.log(`${cues.length} cues -> data/cues.json`);
   } else if (mode === 'frames') {
-    const fps = Number(opt('fps', 30)), workers = Number(opt('workers', 4));
+    const fps = Number(opt('fps', 30)), workers = Number(opt('workers', 2)), jpg = opt('format', 'jpg') === 'jpg';
     const from = Number(opt('from', 0)), to = Number(opt('to', tl.duration));
     const dir = path.join(out, 'frames');
     fs.mkdirSync(dir, { recursive: true });
@@ -103,8 +103,8 @@ try {
       const page = await openPage(browser, port);
       while (next < f1) {
         const f = next++;
-        const b64 = await grab(page, f / fps, 'image/png');
-        fs.writeFileSync(path.join(dir, `${String(f).padStart(6, '0')}.png`), Buffer.from(b64, 'base64'));
+        const b64 = await grab(page, f / fps, jpg ? 'image/jpeg' : 'image/png', 0.95);
+        fs.writeFileSync(path.join(dir, `${String(f).padStart(6, '0')}.${jpg ? 'jpg' : 'png'}`), Buffer.from(b64, 'base64'));
         if (++done % 150 === 0) {
           const rate = done / ((Date.now() - t0) / 1000);
           console.log(`${done}/${f1 - f0} frames, ${rate.toFixed(1)} fps, eta ${((f1 - f0 - done) / rate / 60).toFixed(1)} min`);
