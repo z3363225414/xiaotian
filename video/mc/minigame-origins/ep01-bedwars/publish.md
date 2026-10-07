@@ -18,7 +18,7 @@
 起床战争最早叫什么？是谁做出来的？为什么中文叫“起床战争”？
 这期按时间线讲一遍：2011 年床加入游戏 → 2012 年 Xisuma 的 PvP 地图 Rush → 2014 年德国 GommeHD 的 BedWars → 2015 年 CubeCraft 的 EggWars → 2015 年前后国内 Yourcraft（YC）的“起床战争”：两位年轻玩家怎么改良玩法、中文名从哪来、为什么关服 → 2017 年 Hypixel 让它走向全世界。
 
-史实出处（存在争议或只有单一来源的说法，片中已标注“据玩家考证”“目前能查到”“据视频介绍”“据说”）：
+史实出处（存在争议或只有单一来源的说法，片中都交代了来源，比如“目前能找到的、被引用最多的”“按节目里的说法”“据说”“据当时报道”）：
 - Planet Minecraft：Rush (PvP Bed Wars)，Xisuma，2012-12-05
 - GommeHD 论坛：BedWars - Release（2014-06-18）、Habt ihr BedWars erfunden?
 - SpigotMC：Bedwars-Rel（2015）
@@ -31,7 +31,7 @@
 
 完整核查表与链接见项目仓库 `facts.md`。
 
-制作：画面是用 Three.js 代码实时渲染的 3D 方块世界（无游戏截图与素材），配音为 Kokoro TTS，BGM 与音效为代码合成；字体为得意黑、Noto Sans SC、Fusion Pixel Font（均为 OFL）。
+制作：画面是用 Three.js 代码实时渲染的 3D 方块世界（无游戏截图与素材，人物皮肤为照原版风格自绘）；配音为 Qwen3-TTS，声音按文字描述设计、并非真人；配乐与音效为代码合成；字体为 Noto Serif SC、Noto Sans SC、Fusion Pixel Font（均为 OFL）。
 本视频与 Mojang、Microsoft、Hypixel、网易等均无关联。
 
 ## 章节（分段时间点）
