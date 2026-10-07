@@ -8,7 +8,7 @@
 
 EP01 相关文件：
 
-- 成片 1080p30，H.264 + AAC
+- 成片 1080p30，H.264 + AAC，约 76 MB
 - [`facts.md`](ep01-bedwars/facts.md)：史实核查表，每个日期、人名、服务器都附出处和置信度，还列了查不实、因此没写进片子的说法
 - [`script.json`](ep01-bedwars/script.json)：分镜和旁白。`sub` 是字幕原文，`say` 是送进 TTS 的读法
 - [`publish.md`](ep01-bedwars/publish.md)：B 站标题、简介、标签、章节时间点
