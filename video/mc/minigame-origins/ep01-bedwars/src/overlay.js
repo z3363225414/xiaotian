@@ -187,6 +187,23 @@ export function statement(g, t, t0, t1, str, o = {}) {
   g.restore();
 }
 
+// 冲击大字：放大砸下来 + 落地抖一下（综艺字幕的那种）
+export function punch(g, t, t0, t1, str, o = {}) {
+  const a = Math.min(prog(t, t0, 0.08), 1 - prog(t, t1 - 0.25, 0.25));
+  if (a <= 0) return;
+  const k = E.outBack(prog(t, t0, 0.32));
+  const land = t - t0 - 0.2, sh = land > 0 && land < 0.25 ? (1 - land / 0.25) * 9 : 0;
+  const f = Math.floor(t * 60);
+  const size = o.size || 150, x = (o.x ?? W / 2) + (hash(f) - 0.5) * sh, y = (o.y ?? H * 0.45) + (hash(f + 5) - 0.5) * sh;
+  g.save();
+  g.globalAlpha = a;
+  g.translate(x, y); g.rotate(o.rot ?? -0.04); g.scale(lerp(1.9, 1, k), lerp(1.9, 1, k));
+  txt(g, str, 0, size * 0.35, { size, family: o.family || FONT.title, align: 'center', stroke: o.stroke || '#1a0f00', strokeW: o.strokeW || size * 0.12,
+    gradient: o.gradient || ['#fff7c2', '#ffd24d', '#ff9a1e'], shadowColor: 'rgba(0,0,0,0.6)', shadowBlur: 24, shadowY: 8 });
+  if (o.sub) txt(g, o.sub, 0, size * 0.35 + 70, { size: 40, weight: 900, align: 'center', color: '#fff', stroke: 'rgba(0,0,0,0.85)', strokeW: 8, alpha: prog(t, t0 + 0.25, 0.3) });
+  g.restore();
+}
+
 export const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 // ---------------------------------------------------------------- 字幕
@@ -208,9 +225,9 @@ export function wrapSub(g, str) {
   }
   return [chars.slice(0, Math.ceil(mid)).join(''), chars.slice(Math.ceil(mid)).join('')];
 }
-export function subtitle(g, str, alpha) {
+export function subtitle(g, str, alpha, lift = 0) {
   const rows = wrapSub(g, str);
-  const lh = 64, base = H - 64 - (rows.length - 1) * lh;
+  const lh = 64, base = H - 64 - lift - (rows.length - 1) * lh;
   g.save();
   // 底部渐暗，保证任何画面上都读得清
   const gr = g.createLinearGradient(0, H - 260, 0, H);

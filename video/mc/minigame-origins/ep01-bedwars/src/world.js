@@ -19,6 +19,8 @@ export function createRenderer() {
 // ---------------------------------------------------------------- 光照预设
 const C = h => new THREE.Color(h);
 export const PRESETS = {
+  // 鲜亮的白天：饱和的蓝天、强一点的阳光、远一点的雾
+  bright: { top: '#2a6fe0', horizon: '#a8d4ff', bottom: '#6d93c8', sun: [0.5, 0.75, 0.42], sunColor: '#fff4e0', sunI: 3.0, hemiSky: '#d8ecff', hemiGround: '#7a6648', hemiI: 1.3, fogNear: 90, fogFar: 340, stars: 0, glow: 0.4, exposure: 1.05, disc: 1 },
   day: { top: '#3f78cf', horizon: '#b9d6f3', bottom: '#5d7fa8', sun: [0.55, 0.78, 0.3], sunColor: '#fff1d8', sunI: 2.6, hemiSky: '#d2e6ff', hemiGround: '#6b5a45', hemiI: 1.15, fogNear: 60, fogFar: 260, stars: 0, glow: 0.35, exposure: 1.0, disc: 1 },
   golden: { top: '#1f4c9a', horizon: '#ffb36e', bottom: '#4a3d66', sun: [0.85, 0.22, 0.35], sunColor: '#ffbf80', sunI: 3.0, hemiSky: '#ffd8b4', hemiGround: '#4a3a4a', hemiI: 0.95, fogNear: 50, fogFar: 230, stars: 0, glow: 0.9, exposure: 1.0, disc: 1 },
   dusk: { top: '#151a46', horizon: '#c86b62', bottom: '#241d40', sun: [0.9, 0.06, 0.25], sunColor: '#ff8f6a', sunI: 1.7, hemiSky: '#9a86c8', hemiGround: '#2a2030', hemiI: 0.85, fogNear: 45, fogFar: 210, stars: 0.35, glow: 1.0, exposure: 1.05, disc: 1 },

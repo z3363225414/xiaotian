@@ -321,6 +321,7 @@ export const SPRITE_PAL = {
   pickaxe_diamond: { a: '#1d4f4b', w: '#7fe9df', k: '#7a5230' },
   chest_iron: { a: '#2a2f36', l: '#b8c2ca', w: '#eef4f8' },
   heart: { a: '#4a0a0a', l: '#e0262e', w: '#ffb3b3' },
+  heart_empty: { a: '#141414', l: '#3a3a3a', w: '#555555' },
   coin: { a: '#7a5208', l: '#f2c23a', w: '#fff3c0', d: '#b8860b' },
   stick_kb: { a: '#2e1c0c', l: '#b07a3e', k: '#7a4f24', g: '#d08bff' },
   scroll: { a: '#4a3a1e', d: '#9a7a3e', w: '#fff8e0', l: '#c8b88a', r: '#d23a3a' },

@@ -65,6 +65,48 @@ export function makePlayer(o = {}) {
   return api.pose();
 }
 
+// ---------------------------------------------------------------- 第一人称手臂（挂在相机上，相机要先加进场景）
+// 右臂 + 手持物品；update({ swing, bob }) 摆姿势：swing 0..1 是一次挥动，bob 是走路相位
+export function makeFPV(o = {}) {
+  const skin = makeSkin(o.skin || { shirt: TEAM_CSS[o.team || 'blue'], seed: o.seed || 2 });
+  const mat = new THREE.MeshLambertMaterial({ map: skin.tex });
+  const geo = new THREE.BoxGeometry(4 * PX, 12 * PX, 4 * PX);
+  setBoxUV(geo, boxRects(...SKIN_PARTS.armR), 64, 64);
+  const arm = new THREE.Mesh(geo, mat);
+  const rig = new THREE.Group(), shoulder = new THREE.Group(), hand = new THREE.Group();
+  rig.add(shoulder); shoulder.add(arm); shoulder.add(hand);
+  arm.position.y = -6 * PX;
+  hand.position.set(0, -11 * PX, -1 * PX);
+  const B = { x: 0.46, y: -0.56, z: -0.38, rx: 1.9, ry: 0.42, rz: 0, ...(o.base || {}) };
+  let held = null;
+  const api = {
+    group: rig, material: mat,
+    // kind：'sword' 剑/镐（竖着握），'block' 方块
+    hold(mesh, kind = 'sword') {
+      if (held) hand.remove(held);
+      held = mesh;
+      if (!mesh) return api;
+      if (kind === 'block') { mesh.position.set(-0.02, -0.06, -0.02); mesh.rotation.set(0.45, 0.8, 0.15); }
+      else { mesh.position.set(0.0, -0.08, -0.06); mesh.rotation.set(-Math.PI / 2 - 0.4, Math.PI / 2 - 0.2, 0.15); }
+      hand.add(mesh);
+      return api;
+    },
+    update({ swing = null, bob = 0, bobAmt = 0, lower = 0 } = {}) {
+      let x = B.x + Math.sin(bob) * 0.012 * bobAmt, y = B.y - Math.abs(Math.cos(bob)) * 0.016 * bobAmt - lower * 0.5;
+      let z = B.z, rx = B.rx, ry = B.ry, rz = B.rz;
+      if (swing !== null) {
+        const k = Math.sin(clamp(swing) * Math.PI);
+        x -= 0.1 * k; y += 0.04 * k; z -= 0.12 * k;
+        rx -= 0.55 * k; ry += 0.3 * k; rz -= 0.2 * k;
+      }
+      rig.position.set(x, y, z);
+      shoulder.rotation.set(rx, ry, rz);
+      return api;
+    },
+  };
+  return api.update();
+}
+
 export function makeMerchant(seed = 3, robe = '#7a5230', hat = '#3a2a1a') {
   return makePlayer({ skin: { robe, hat, apron: '#d9c9a6', beard: '#c9c9c9', seed, skin: '#d9a27c', hair: '#c9c9c9', eye: '#3a6a3a' } });
 }

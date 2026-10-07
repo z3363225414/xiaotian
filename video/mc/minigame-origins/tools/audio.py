@@ -122,11 +122,13 @@ PROG = {
 }
 PENTA = [69, 72, 74, 76, 79, 81]
 STYLE = {
-    'hook': ('main', 'full', 16), 'title': ('title', 'fill', 8), 'bed': ('calm', 'none', 8),
+    'cold': ('main', 'full', 16), 'title': ('title', 'fill', 8), 'bed': ('calm', 'none', 8),
     'rush': ('main', 'light', 8), 'europe': ('calm', 'light', 8), 'germany': ('main', 'mid', 16),
-    'eggwars': ('main', 'light', 8), 'china_yc': ('china', 'light', 8), 'hypixel': ('epic', 'full', 16),
-    'china_ed': ('calm', 'light', 8), 'peak': ('epic', 'full', 16), 'ending': ('calm', 'none', 8),
+    'eggwars': ('main', 'light', 8), 'yc': ('china', 'light', 8), 'hypixel': ('epic', 'full', 16),
+    'china': ('calm', 'light', 8), 'peak': ('epic', 'full', 16), 'ending': ('calm', 'none', 8),
 }
+# 场景的 cues 里可以放 music_off / music_on：那段时间音乐静音（比如断线那一下）
+MUSIC_CTRL = ('music_off', 'music_on')
 
 
 def scene_at(tl, t):
@@ -139,7 +141,7 @@ def scene_at(tl, t):
 def bgm(tl, n):
     buf = np.zeros((2, n))
     nbars = int(np.ceil(tl['duration'] / BAR)) + 1
-    music_start = 0.7  # 床被拆的那一下之后再进音乐
+    music_start = 0.0
     last_scene = None
     for k in range(nbars):
         tb = k * BAR
@@ -228,6 +230,13 @@ def sweep(f0, f1, dur, kind='sine', curve='exp'):
 
 
 def sfx(name):
+    if name == 'scratch':
+        # 唱片急停：音高来回抖 + 噪声
+        n = int(0.4 * SR)
+        t = tvec(n)
+        f = 330 + 240 * np.sin(2 * np.pi * 3.4 * t) * np.exp(-t * 2.5)
+        x = 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) + 0.6 * bp(noise(n), 700, 4200)
+        return x * np.exp(-t * 5.5) * 0.7
     if name == 'hit':
         n = int(0.12 * SR)
         return 0.6 * bp(noise(n), 1500, 6000) * np.exp(-tvec(n) * 45) + 0.6 * np.sin(2 * np.pi * 140 * tvec(n)) * np.exp(-tvec(n) * 30)
@@ -348,12 +357,23 @@ def main():
 
     music = bgm(tl, n)
     music *= 0.11 / (np.sqrt(np.mean(music ** 2)) + 1e-9)        # BGM 约 -19 dBFS RMS
+    gain = np.ones(n)
+    ons = sorted(c['t'] for c in cues if c['sfx'] == 'music_on')
+    for t0 in sorted(c['t'] for c in cues if c['sfx'] == 'music_off'):
+        t1 = next((x for x in ons if x > t0), tl['duration'])
+        a, b = int(t0 * SR), int(t1 * SR)
+        f = int(0.04 * SR)
+        gain[a:b] = 0
+        gain[max(0, a - f):a] = np.linspace(1, 0, a - max(0, a - f))
+    music *= gain[None, :]
     duck = 1 - 0.62 * speech_env(voice)
     music *= duck[None, :]
 
     fx = np.zeros((2, n))
     cache = {}
     for c in cues:
+        if c['sfx'] in MUSIC_CTRL:
+            continue
         if c['sfx'] not in cache:
             cache[c['sfx']] = sfx(c['sfx'])
         add(fx, c['t'], cache[c['sfx']], 0.55, pan=float(RNG.uniform(-0.25, 0.25)))

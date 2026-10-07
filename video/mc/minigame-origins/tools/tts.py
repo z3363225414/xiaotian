@@ -92,6 +92,24 @@ def trim(x, sr, thresh=0.012, pad=0.04):
     return y
 
 
+def tighten(x, sr, longest=0.22, keep=0.16, thresh=0.01):
+    """句中超过 longest 秒的停顿收短到 keep 秒，像剪辑时剪掉多余的气口，读起来更连贯。"""
+    win = int(sr * 0.01)
+    quiet = np.convolve(np.abs(x), np.ones(win) / win, mode='same') < thresh
+    out, i, n = [], 0, len(x)
+    while i < n:
+        j = i
+        while j < n and quiet[j] == quiet[i]:
+            j += 1
+        seg = x[i:j]
+        if quiet[i] and 0 < i and j < n and (j - i) / sr > longest:
+            k = int(keep * sr)
+            seg = np.concatenate([seg[:k // 2], seg[-(k - k // 2):]])
+        out.append(seg)
+        i = j
+    return np.concatenate(out)
+
+
 def norm(s):
     return re.sub(r'[^\w]|_', '', s.lower())
 
@@ -134,6 +152,8 @@ def main():
                 tts = tts or kokoro()
                 a = tts.generate(say, sid=voice['speaker'], speed=voice.get('speed', 1.0))
                 x = trim(np.array(a.samples, dtype=np.float32), a.sample_rate)
+                if voice.get('tighten'):
+                    x = tighten(x, a.sample_rate, **voice['tighten'])
                 sf.write(path, resample(x, a.sample_rate, SR), SR)
             x, _ = sf.read(path, dtype='float32')
             clips[line['id']] = x

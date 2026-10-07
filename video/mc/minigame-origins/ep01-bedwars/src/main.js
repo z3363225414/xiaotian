@@ -8,21 +8,46 @@ import { SCENES } from './scenes.js';
 const cv = document.getElementById('c');
 const g = cv.getContext('2d');
 let renderer = null;
-const DIP = 0.3;
-const NO_SUB = new Set(['L04']);
+const DIP = 0.3;      // 黑场过渡（场景可用 trans: 'dip' 指定）
+const TW = 0.2;       // 甩镜转场的半宽
+const NO_SUB = new Set(['T01']);
 
+const canvas2 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // 便宜的模糊：缩到 1/8 再放大（论坛卡片背后用）
 let small = null;
 function blurred(src) {
-  if (!small) { small = document.createElement('canvas'); small.width = W / 8; small.height = H / 8; }
+  small = small || canvas2(W / 8, H / 8);
   const s = small.getContext('2d');
   s.imageSmoothingEnabled = true;
   s.drawImage(src, 0, 0, W / 8, H / 8);
   g.imageSmoothingEnabled = true;
   g.drawImage(small, 0, 0, W, H);
 }
+// 甩镜：同一帧沿水平方向错开叠几层，越靠近切点拖影越长
+function smear(src, k, dir) {
+  g.drawImage(src, 0, 0, W, H);
+  const n = 6, amp = 140 * k * k * dir;
+  g.globalAlpha = 0.24;
+  for (let i = 1; i <= n; i++) g.drawImage(src, (i / n) * amp, 0, W, H);
+  g.globalAlpha = 1;
+}
+// 柔光：只留亮部、糊开，再用“滤色”叠回去
+let glowC = null;
+function glow(src, a) {
+  glowC = glowC || canvas2(W / 4, H / 4);
+  const s = glowC.getContext('2d');
+  s.filter = 'brightness(0.85) contrast(3.2) blur(5px)';
+  s.clearRect(0, 0, W / 4, H / 4);
+  s.drawImage(src, 0, 0, W / 4, H / 4);
+  s.filter = 'none';
+  g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true;
+  g.drawImage(glowC, 0, 0, W, H);
+  g.restore();
+}
+// 叠加层先画到离屏画布，转场时整体淡一点
+let ovC = null;
 
-function drawSubtitle(t) {
+function drawSubtitle(t, lift) {
   let cur = null;
   for (let i = 0; i < TL.lines.length; i++) {
     const ln = TL.lines[i], nx = TL.lines[i + 1];
@@ -31,13 +56,25 @@ function drawSubtitle(t) {
   }
   if (!cur || NO_SUB.has(cur.ln.id)) return;
   const a = Math.min(prog(t, cur.ln.start - 0.06, 0.12), 1 - prog(t, cur.until - 0.12, 0.12));
-  O.subtitle(g, cur.ln.sub, a);
+  O.subtitle(g, cur.ln.sub, a, lift);
+}
+
+// 所有转场点：场景交界 + 场景内切镜
+function transitions() {
+  const out = [];
+  TL.scenes.forEach((s, i) => {
+    const sc = SCENES[s.id];
+    if (i > 0) out.push({ t: s.start, style: (sc && sc.trans) || 'whip', dir: i % 2 ? 1 : -1 });
+    if (sc && sc.cuts) sc.cuts().forEach((c, j) => out.push({ t: c, style: sc.cutStyle || 'whip', dir: (i + j) % 2 ? -1 : 1 }));
+  });
+  return out;
 }
 
 export function renderAt(t) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
+  g.filter = 'none';
   const cover = t < 0;
   let i = TL.scenes.findIndex(s => t >= s.start && t < s.end);
   if (i < 0) i = TL.scenes.length - 1;
@@ -47,20 +84,38 @@ export function renderAt(t) {
   stage.tick(Math.max(0, t));
   renderer.toneMappingExposure = stage.exposure;
   renderer.render(stage.scene, stage.camera);
-  if (sc.blur && sc.blur(t) > 0) blurred(renderer.domElement);
-  else { g.imageSmoothingEnabled = true; g.drawImage(renderer.domElement, 0, 0, W, H); }
-  g.save(); sc.overlay(g, t, s, stage); g.restore();
-  O.grade(g, Math.max(0, t));
+  const src = renderer.domElement;
+  // 转场强度
+  let whip = 0, dir = 1, dip = 0, flash = 0;
+  if (!cover) for (const b of transitions()) {
+    const d = Math.abs(t - b.t);
+    if (b.style === 'dip') { if (d < DIP) dip = Math.max(dip, 1 - d / DIP); }
+    else if (d < TW) { const k = 1 - d / TW; if (k > whip) { whip = k; dir = b.dir; } flash = Math.max(flash, 1 - d / 0.07); }
+  }
+  // 3D 画面：调色 + 转场拖影 + 柔光
+  g.imageSmoothingEnabled = true;
+  g.filter = `saturate(1.16) contrast(1.05) ${(sc.look && sc.look(t)) || ''}`;
+  if (sc.blur && sc.blur(t) > 0) blurred(src);
+  else if (whip > 0.02) smear(src, whip, dir);
+  else g.drawImage(src, 0, 0, W, H);
+  g.filter = 'none';
+  glow(src, sc.glow ?? 0.16);
+  // 叠加层
+  ovC = ovC || canvas2(W, H);
+  const o = ovC.getContext('2d');
+  o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.clearRect(0, 0, W, H);
+  o.save(); sc.overlay(o, t, s, stage); o.restore();
+  g.globalAlpha = 1 - 0.85 * whip;
+  g.drawImage(ovC, 0, 0);
+  g.globalAlpha = 1;
+  if (sc.post) sc.post(g, t, s);
+  O.grade(g, Math.max(0, t), { grain: 0, vignette: 0.3 });
   if (cover) return;
-  // 场景之间、场景内切镜处：黑场过渡
-  let dip = 0;
-  if (i < TL.scenes.length - 1) dip = Math.max(dip, prog(t, s.end - DIP, DIP));
-  if (i > 0) dip = Math.max(dip, 1 - prog(t, s.start, DIP));
-  if (sc.cuts) for (const c of sc.cuts()) dip = Math.max(dip, 1 - Math.abs(t - c) / 0.22);
+  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${0.4 * flash})`; g.fillRect(0, 0, W, H); }
   O.fadeBlack(g, dip);
   const yr = typeof sc.year === 'function' ? sc.year(t) : sc.year;
   if (yr !== undefined) { const a = env(t, s.start + 0.3, s.end, 0.5, 0.4); O.seriesBadge(g, a); O.yearBar(g, yr, a); }
-  drawSubtitle(t);
+  drawSubtitle(t, sc.subLift ? sc.subLift(t) : 0);
 }
 
 function collectCues() {
