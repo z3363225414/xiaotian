@@ -29,7 +29,7 @@
 
 完整核查表与链接见项目仓库 `facts.md`。
 
-制作：画面全部由 HTML Canvas 代码绘制（无游戏截图与素材），配音为 Kokoro TTS，BGM 与音效为代码合成，字体 Fusion Pixel Font（OFL）。
+制作：画面是用 Three.js 代码实时渲染的 3D 方块世界（无游戏截图与素材），配音为 Kokoro TTS，BGM 与音效为代码合成；字体为得意黑、Noto Sans SC、Fusion Pixel Font（均为 OFL）。
 本视频与 Mojang、Microsoft、Hypixel、网易等均无关联。
 
 ## 章节（分段时间点）
@@ -50,7 +50,7 @@
 
 ## 标签
 
-我的世界, Minecraft, 起床战争, BedWars, Hypixel, 小游戏, 游戏历史, 科普, MC, 像素动画
+我的世界, Minecraft, 起床战争, BedWars, Hypixel, 小游戏, 游戏历史, 科普, MC, 3D 动画
 
 ## 字幕
 

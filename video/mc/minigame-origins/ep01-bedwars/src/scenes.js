@@ -56,6 +56,13 @@ function popper(st, shape, pal, x, y, z, n = 3, size = 0.42) {
 const cuts = (...ids) => () => ids.map(id => L(id).start - 0.08);
 function phase(t, list) { let cur = list[0][1]; for (const [t0, name] of list) if (t >= t0) cur = name; return cur; }
 function dim(g, a) { if (a > 0) { g.fillStyle = `rgba(4,6,12,${a})`; g.fillRect(0, 0, W, H); } }
+// 亮天空上压一层顶部渐暗，让日期卡片和人名条看得清
+function topScrim(g, a, h = 560) {
+  if (a <= 0) return;
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, `rgba(6,10,22,${0.62 * a})`); gr.addColorStop(1, 'rgba(6,10,22,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, h);
+}
 function lowerThird(g, t, t0, t1, title, sub, o = {}) {
   const x = o.x ?? 110, y = o.y ?? 210;
   O.reveal(g, t, t0, x - 20, y - 70, 1200, 190, () => {
@@ -537,6 +544,8 @@ SCENES.europe = {
 };
 
 // =================================================================== 5. 德国（2014）
+// 7 张地图在 L17 一开口就依次升起，免得日期卡片下面只有空天
+const mapRise = i => L('L17').start + 0.3 + i * 0.28;
 function germanyMaps() {
   return once('germany-maps', () => {
     const st = new Stage({ preset: 'day', focus: [0, 0, -4], shadowSpan: 26, cloudY: 30 });
@@ -590,7 +599,7 @@ SCENES.germany = {
   cuts: cuts('L17', 'L18', 'L20', 'L21'),
   cues() {
     const c = [{ t: L('L16').start + 0.2, sfx: 'whoosh' }, { t: L('L16').start + 1.2, sfx: 'boom' }, { t: wordTime('L17', '2014'), sfx: 'stamp' }];
-    for (let i = 0; i < 7; i++) c.push({ t: wordTime('L17', 'GommeHD') + i * 0.22, sfx: 'place' });
+    for (let i = 0; i < 7; i++) c.push({ t: mapRise(i) + 0.35, sfx: 'place' });
     c.push({ t: L('L18').start + 0.1, sfx: 'whoosh' }, { t: L('L19').start + 0.1, sfx: 'pop' });
     for (const w of ['铜', '铁', '金']) c.push({ t: wordTime('L20', w), sfx: 'coin' });
     c.push({ t: wordTime('L20', '村民商店'), sfx: 'pop' }, { t: wordTime('L21', 'BedwarsRel'), sfx: 'stamp' });
@@ -618,8 +627,7 @@ SCENES.germany = {
     }
     if (ph === 'maps' || ph === 'forum') {
       const S = germanyMaps();
-      const tf = wordTime('L17', 'GommeHD');
-      S.maps.forEach((m, i) => { const k = E.outBack(prog(t, tf + i * 0.22, 0.6)); m.position.y = ph === 'forum' ? m.userData.y0 : lerp(m.userData.y0 - 26, m.userData.y0, k); m.visible = ph === 'forum' || k > 0; m.rotation.y += 0; });
+      S.maps.forEach((m, i) => { const k = E.outBack(prog(t, mapRise(i), 0.7)); m.position.y = ph === 'forum' ? m.userData.y0 : lerp(m.userData.y0 - 26, m.userData.y0, k); m.visible = ph === 'forum' || k > 0; });
       if (ph === 'maps') shot(S.st, t, [[L('L17').start, [0, 11, 36, 0, 5.0, -6, 44]], [L('L18').start, [0, 10, 33, 0, 4.8, -6, 44]]], E.inOutSine);
       else orbit(S.st, [0, 1, -4], 30, 10, (t - L('L18').start) * 0.04, 44);
       return S.st;
@@ -647,12 +655,13 @@ SCENES.germany = {
         [['#111', 0], ['#dd2b2b', 1], ['#ffce00', 2]].forEach(([c, i]) => { g.fillStyle = c; g.globalAlpha = prog(t, tg, 0.3); g.fillRect(430, 856 + i * 22, 90, 18); g.globalAlpha = 1; });
       }
     } else if (t < L('L18').start - 0.08) {
+      topScrim(g, prog(t, L('L17').start - 0.08, 0.3));
       O.dateCard(g, t, wordTime('L17', '2014'), 120, 250, '2014.06.18', 'BEDWARS 上线');
       lowerThird(g, t, wordTime('L17', 'GommeHD'), L('L18').start - 0.1, 'GommeHD.net', '德国服务器 · 正式上线 BedWars', { x: 1000, y: 250, size: 56 });
       const tf = wordTime('L17', '首发');
       if (t > tf) { const k = E.outBack(prog(t, tf, 0.4)); g.save(); g.translate(W / 2, 880); g.scale(k, k); O.chip(g, 0, 0, '首发 7 张地图', { size: 44, align: 'center', color: O.COL.gold }); g.restore(); }
       const S = germanyMaps();
-      S.maps.forEach((m, i) => { const ti = wordTime('L17', 'GommeHD') + i * 0.22 + 0.4; if (t < ti) return; const p = m.position; const [x, y] = project(st, p.x, p.y + 5.4, p.z); O.txt(g, String(i + 1), x, y, { size: 40, family: O.FONT.pixel, color: '#fff', align: 'center', alpha: prog(t, ti, 0.3) }); });
+      S.maps.forEach((m, i) => { const ti = tf + i * 0.12; if (t < ti) return; const p = m.position; const [x, y] = project(st, p.x, p.y + 5.4, p.z); O.txt(g, String(i + 1), x, y, { size: 40, family: O.FONT.pixel, color: '#fff', align: 'center', alpha: prog(t, ti, 0.3) }); });
     } else if (t < L('L20').start - 0.08) {
       dim(g, 0.35);
       forumCards(g, t);
@@ -734,7 +743,7 @@ function eggWorld() {
     const tm = wordTime('L22', '龙蛋') - 0.3;
     fx.add(tm, [0.5, 2.5, 0.5], { n: 60, speed: 4, gravity: 3, size: 0.09, colors: ['#b45cff', '#ffffff', '#3a2a55'], seed: 31, life: 1.2 });
     const gens = [popper(st, 'ingot', 'ingot_iron', -2.5, 2, 3.5, 4), popper(st, 'ingot', 'ingot_gold', 0.5, 2, 4.5, 4), popper(st, 'gem', 'gem_diamond', 3.5, 2, 3.5, 4)];
-    const pl = makePlayer({ team: 'purple', seed: 51 }); at(pl, -3.6, 1, -1.5, 0.9); st.add(pl);
+    const pl = makePlayer({ team: 'purple', seed: 51 }); at(pl, 4.6, 1, -2.6, -0.5); st.add(pl);
     lamp(st, 4, 2.5, -3, '#c08aff', 10, 10);
     return { st, bed, egg, gl, fx, gens, pl, tm, twinBed };
   });

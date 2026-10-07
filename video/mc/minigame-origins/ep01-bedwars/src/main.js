@@ -85,7 +85,6 @@ async function init() {
 window.__ready = init();
 window.renderAt = renderAt;
 window.collectCues = collectCues;
-window.__scenes = SCENES;
 
 // ---------------------------------------------------------------- 浏览器预览（带声音）
 if (!/[?&]render\b/.test(location.search)) {

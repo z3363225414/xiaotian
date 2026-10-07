@@ -24,7 +24,7 @@ def used_chars(epdir):
     chars = set(chr(c) for c in range(0x20, 0x7f))
     chars |= set('，。；：、！？“”‘’（）《》——…·×→←↑↓★☆✖✔＝')
     files = [os.path.join(epdir, 'script.json'), os.path.join(epdir, 'index.html')]
-    files += glob.glob(os.path.join(epdir, 'src', '*.js')) + glob.glob(os.path.join(epdir, 'js', '*.js'))
+    files += glob.glob(os.path.join(epdir, 'src', '*.js'))
     for f in files:
         if os.path.exists(f):
             with open(f, encoding='utf-8') as fh:
