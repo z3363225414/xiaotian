@@ -290,37 +290,37 @@
   "scene": "germany"
  },
  {
-  "t": 72.50648936170214,
+  "t": 70.579,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 72.72648936170214,
+  "t": 70.859,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 72.94648936170213,
+  "t": 71.139,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 73.16648936170213,
+  "t": 71.419,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 73.38648936170213,
+  "t": 71.699,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 73.60648936170213,
+  "t": 71.979,
   "sfx": "place",
   "scene": "germany"
  },
  {
-  "t": 73.82648936170213,
+  "t": 72.259,
   "sfx": "place",
   "scene": "germany"
  },
@@ -430,327 +430,392 @@
   "scene": "eggwars"
  },
  {
-  "t": 114.32872727272728,
+  "t": 113.174,
   "sfx": "stamp",
   "scene": "china_yc"
  },
  {
-  "t": 116.3495,
+  "t": 115.24079069767443,
   "sfx": "pop",
   "scene": "china_yc"
  },
  {
-  "t": 119.77499999999999,
+  "t": 119.922,
   "sfx": "whoosh",
   "scene": "china_yc"
  },
  {
-  "t": 122.2606842105263,
-  "sfx": "boom",
+  "t": 127.09676,
+  "sfx": "pop",
   "scene": "china_yc"
  },
  {
-  "t": 123.227,
+  "t": 129.12228,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 130.051,
+  "sfx": "whoosh",
+  "scene": "china_yc"
+ },
+ {
+  "t": 134.0191951219512,
+  "sfx": "coin",
+  "scene": "china_yc"
+ },
+ {
+  "t": 134.74565853658535,
   "sfx": "rise",
   "scene": "china_yc"
  },
  {
-  "t": 128.785,
+  "t": 136.72875,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 137.6296875,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 139.24099999999999,
+  "sfx": "whoosh",
+  "scene": "china_yc"
+ },
+ {
+  "t": 141.87025,
+  "sfx": "boom",
+  "scene": "china_yc"
+ },
+ {
+  "t": 145.20416666666668,
+  "sfx": "ding",
+  "scene": "china_yc"
+ },
+ {
+  "t": 146.189,
+  "sfx": "rise",
+  "scene": "china_yc"
+ },
+ {
+  "t": 149.3889142857143,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 151.17834285714287,
+  "sfx": "ding",
+  "scene": "china_yc"
+ },
+ {
+  "t": 155.7303,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 158.299,
+  "sfx": "pop",
+  "scene": "china_yc"
+ },
+ {
+  "t": 163.209,
   "sfx": "glitch",
   "scene": "china_yc"
  },
  {
-  "t": 132.747375,
+  "t": 164.6385,
   "sfx": "off",
   "scene": "china_yc"
  },
  {
-  "t": 132.897375,
+  "t": 164.7885,
   "sfx": "stamp",
   "scene": "china_yc"
  },
  {
-  "t": 134.392,
+  "t": 167.59199999999998,
   "sfx": "whoosh",
   "scene": "hypixel"
  },
  {
-  "t": 136.83533333333332,
+  "t": 170.0353333333333,
   "sfx": "boom",
   "scene": "hypixel"
  },
  {
-  "t": 138.107,
+  "t": 171.307,
   "sfx": "stamp",
   "scene": "hypixel"
  },
  {
-  "t": 146.23346666666666,
+  "t": 179.43346666666667,
   "sfx": "stamp",
   "scene": "hypixel"
  },
  {
-  "t": 147.4531,
+  "t": 180.6531,
   "sfx": "confetti",
   "scene": "hypixel"
  },
  {
-  "t": 148.67273333333333,
+  "t": 181.87273333333334,
   "sfx": "stamp",
   "scene": "hypixel"
  },
  {
-  "t": 154.406,
+  "t": 187.606,
   "sfx": "stamp",
   "scene": "hypixel"
  },
  {
-  "t": 155.9272,
+  "t": 189.12735,
   "sfx": "pop",
   "scene": "hypixel"
  },
  {
-  "t": 157.9612,
+  "t": 191.16185000000002,
   "sfx": "pop",
   "scene": "hypixel"
  },
  {
-  "t": 158.57139999999998,
+  "t": 191.7722,
   "sfx": "pop",
   "scene": "hypixel"
  },
  {
-  "t": 160.02941176470588,
+  "t": 193.23023529411765,
   "sfx": "ding",
   "scene": "hypixel"
  },
  {
-  "t": 161.66264705882352,
+  "t": 194.8629411764706,
   "sfx": "ding",
   "scene": "hypixel"
  },
  {
-  "t": 163.27178125,
+  "t": 196.47178125000002,
   "sfx": "click",
   "scene": "hypixel"
  },
  {
-  "t": 163.72356249999999,
+  "t": 196.9235625,
   "sfx": "click",
   "scene": "hypixel"
  },
  {
-  "t": 164.17534375,
+  "t": 197.37534375,
   "sfx": "click",
   "scene": "hypixel"
  },
  {
-  "t": 165.38009375000001,
+  "t": 198.58009375,
   "sfx": "click",
   "scene": "hypixel"
  },
  {
-  "t": 168.989,
+  "t": 202.189,
   "sfx": "pop",
   "scene": "china_ed"
  },
  {
-  "t": 173.239,
+  "t": 206.439,
   "sfx": "stamp",
   "scene": "china_ed"
  },
  {
-  "t": 177.22177551020408,
+  "t": 210.42177551020407,
   "sfx": "pop",
   "scene": "china_ed"
  },
  {
-  "t": 179.21316326530612,
+  "t": 212.4131632653061,
   "sfx": "pop",
   "scene": "china_ed"
  },
  {
-  "t": 183.85394117647058,
+  "t": 217.05394117647057,
   "sfx": "count",
   "scene": "china_ed"
  },
  {
-  "t": 186.121,
+  "t": 219.321,
   "sfx": "stamp",
   "scene": "china_ed"
  },
  {
-  "t": 190.4933125,
+  "t": 223.6933125,
   "sfx": "off",
   "scene": "china_ed"
  },
  {
-  "t": 191.75300000000001,
+  "t": 224.953,
   "sfx": "rise",
   "scene": "china_ed"
  },
  {
-  "t": 195.543,
+  "t": 228.743,
   "sfx": "stamp",
   "scene": "peak"
  },
  {
-  "t": 197.60823076923077,
+  "t": 230.8082307692308,
   "sfx": "count",
   "scene": "peak"
  },
  {
-  "t": 201.19899999999998,
+  "t": 234.399,
   "sfx": "ding",
   "scene": "peak"
  },
  {
-  "t": 204.818,
+  "t": 238.018,
   "sfx": "whoosh",
   "scene": "peak"
  },
  {
-  "t": 209.4538695652174,
+  "t": 242.6538695652174,
   "sfx": "pop",
   "scene": "peak"
  },
  {
-  "t": 211.44299999999998,
+  "t": 244.643,
   "sfx": "whoosh",
   "scene": "ending"
  },
  {
-  "t": 214.243,
+  "t": 247.443,
   "sfx": "ding",
   "scene": "ending"
  },
  {
-  "t": 216.16224528301888,
+  "t": 249.36224528301886,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 216.26224528301887,
+  "t": 249.46224528301886,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 216.36224528301886,
+  "t": 249.56224528301885,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 216.4622452830189,
+  "t": 249.66224528301888,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 216.56224528301888,
+  "t": 249.76224528301887,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 219.00079245283018,
+  "t": 252.20079245283017,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 219.10079245283018,
+  "t": 252.30079245283017,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 219.20079245283017,
+  "t": 252.40079245283016,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 219.3007924528302,
+  "t": 252.50079245283018,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 219.4007924528302,
+  "t": 252.60079245283018,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 222.433,
+  "t": 255.633,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 222.533,
+  "t": 255.733,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 222.63299999999998,
+  "t": 255.833,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 222.733,
+  "t": 255.93300000000002,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 222.833,
+  "t": 256.033,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 224.36772,
+  "t": 257.56772,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 224.46771999999999,
+  "t": 257.66772000000003,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 224.56771999999998,
+  "t": 257.76772,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 224.66772,
+  "t": 257.86772,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 224.76772,
+  "t": 257.96772,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 226.42336,
+  "t": 259.62336,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 226.52336,
+  "t": 259.72336,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 226.62336,
+  "t": 259.82336,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 226.72336,
+  "t": 259.92336,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 226.82336,
+  "t": 260.02335999999997,
   "sfx": "place",
   "scene": "ending"
  },
  {
-  "t": 237.00799999999998,
+  "t": 270.20799999999997,
   "sfx": "boom",
   "scene": "ending"
  }

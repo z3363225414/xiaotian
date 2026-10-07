@@ -305,6 +305,8 @@ const SPR = {
   pickaxe: ['...aaaaaaaa.....', '..awwwwwwwwa....', '.awwaaaaaawwa...', 'awwa..kk..awwa..', 'aa...kk.....aa..', '.....kk.........', '....kk..........', '....kk..........', '...kk...........', '...kk...........', '..kk............', '..kk............', '.kk.............', '.kk.............', 'kk..............', 'k...............'],
   chest: ['................', '...aaa....aaa...', '..alla....alla..', '..allaaaaaalla..', '..alllllllllla..', '..alllllllllla..', '...alllllllla...', '...allwwwwlla...', '...alllllllla...', '...alllllllla...', '...aaaaaaaaaa...', '................', '................', '................', '................', '................'],
   heart: ['................', '................', '...aaa...aaa....', '..awlla.allla...', '.awlllllllllla..', '.alllllllllllla.', '.alllllllllllla.', '..alllllllllla..', '...alllllllla...', '....alllllla....', '.....alllla.....', '......alla......', '.......aa.......', '................', '................', '................'],
+  stick: ['................', '.............a..', '............al..', '...........agk..', '..........agka..', '.........alka...', '........agka....', '.......alka.....', '......alka......', '.....alka.......', '....alka........', '...alka.........', '...lka..........', '...ka...........', '...a............', '................'],
+  scroll: ['................', '................', '................', '..ad........da..', '..adaaaaaaaada..', '..adwwwwwwwwda..', '..adwllllllwda..', '..adwwwwwwwwda..', '..adwllllllwda..', '..adwrrwwwwwda..', '..adwwrwwwwwda..', '..adaaaaaaaada..', '..ad........da..', '................', '................', '................'],
   coin: ['................', '................', '.....aaaaaa.....', '....awwlllla....', '...awllllllla...', '...allldlllla...', '...allldlllla...', '...allldlllla...', '...allldlllla...', '....alllllla....', '.....aaaaaa.....', '................', '................', '................', '................', '................'],
 };
 export const SPRITE_PAL = {
@@ -320,6 +322,8 @@ export const SPRITE_PAL = {
   chest_iron: { a: '#2a2f36', l: '#b8c2ca', w: '#eef4f8' },
   heart: { a: '#4a0a0a', l: '#e0262e', w: '#ffb3b3' },
   coin: { a: '#7a5208', l: '#f2c23a', w: '#fff3c0', d: '#b8860b' },
+  stick_kb: { a: '#2e1c0c', l: '#b07a3e', k: '#7a4f24', g: '#d08bff' },
+  scroll: { a: '#4a3a1e', d: '#9a7a3e', w: '#fff8e0', l: '#c8b88a', r: '#d23a3a' },
 };
 export function spritePixels(shape, palName) {
   const pal = SPRITE_PAL[palName || shape];

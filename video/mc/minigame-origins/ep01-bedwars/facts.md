@@ -17,8 +17,12 @@
 | 5 | — | GommeHD 论坛帖《Habt ihr BedWars erfunden?》（你们发明了 BedWars 吗？）的回答：BedWars 是其他服务器上已有的 Rush/Aero 类玩法的改编 | “在 GommeHD 自己的论坛上……回答是：它改编自其他服务器上已有的 Rush 类玩法” | [GommeHD 论坛帖](https://www.gommehd.net/forum/threads/habt-ihr-bedwars-erfunden.241281/) | 中 |
 | 6 | 2015-05-07 | 开源插件 **BedwarsRel**（作者 Yannici）发布于 Spigot；默认资源为铜（砖）、铁、金 + 村民商店 | “经典德式 BedWars 用铜、铁、金……2015年，开源插件 BedwarsRel 发布” | [SpigotMC: Bedwars-Rel](https://www.spigotmc.org/resources/bedwars-rel.6799/)、[GitHub: BedwarsRel](https://github.com/BedwarsRel/BedwarsRel)、[BukkitDev: BedwarsRel](https://dev.bukkit.org/projects/bedwars-rel) | 高 |
 | 7 | 2015-06-20 | **CubeCraft** 推出 **EggWars**：床换成龙蛋，资源生成器可升级 | “2015年6月20日，CubeCraft 推出 EggWars” | [CubeCraft 论坛: OG EggWars release date](https://www.cubecraft.net/threads/og-eggwars-realese-date.373612/)、[EggWars 10th birthday](https://www.cubecraft.net/threads/community-feedback-suggestion-eggwars-10th-birthday.376512/) | 中高 |
-| 8 | 2015 前后 | 国内服务器 **Yourcraft（YC）** 引入该玩法并使用中文名“起床战争”（知乎考证：其微博最早于 2015-10-01 公测时提到；百度百科写作 2016 年） | “据国内玩家考证，2015年前后……给了它一个中文名——起床战争” | [知乎: Minecraft中谁第一个提出了“起床战争”的玩法？](https://www.zhihu.com/question/548627422)、[哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/)、[百度百科: 起床战争](https://baike.baidu.com/item/%E8%B5%B7%E5%BA%8A%E6%88%98%E4%BA%89/22850270) | 中（来源间年份 2015/2016 不一致，故用“前后”） |
-| 9 | 2016-09 | Yourcraft 一度被称为“国内最大的小游戏服务器”，同时在线数千人；2016 下半年起持续遭攻击，9 月关服 | 同左 | [哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/) | 中 |
+| 8 | 2015 前后 | 国内服务器 **Yourcraft（YC）** 引入该玩法并使用中文名“起床战争”（知乎考证：其微博最早于 2015-10-01 公测时提到；百度百科写作 2016 年） | “2015年前后，国内服务器 Yourcraft，也就是 YC，把这个玩法带进了中文圈” | [知乎: Minecraft中谁第一个提出了“起床战争”的玩法？](https://www.zhihu.com/question/548627422)、[哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/)、[百度百科: 起床战争](https://baike.baidu.com/item/%E8%B5%B7%E5%BA%8A%E6%88%98%E4%BA%89/22850270)、[B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/) | 中（来源间年份 2015/2016 不一致，故用“前后”） |
+| 8a | — | YC 由两位玩家创办：当时读初中的“樱花”，和在澳洲留学、QQ 昵称“起床”的玩家 | “据 B 站 UP 主国电武术馆馆长的视频介绍……” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)；樱花本人的 B 站账号“一个小樱花”简介写着“游戏制作人，作品《起床战争》……”，视频 06:00 前后有截图 | 中低（单一视频来源，旁白注明出处） |
+| 8b | — | 两人以德国社区的护床玩法为蓝本（视频称“保护床”小模组），把 1v1 改成组队对战，借鉴 MOBA 做了经济系统：资源池按时间产铁、金，可用钻石升级出绿宝石；还加了副岛、地形高低差和回城卷轴、击退棒等道具 | “他们参考德国的 BedWars，借鉴 MOBA 游戏做了经济系统和可升级的资源池，还加入了回城卷轴、击退棒等道具” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/) | 中低（同上） |
+| 8c | — | “起床战争”这个名字来自创始人之一“起床”的网名 | “据说，这个名字就来自‘起床’的网名” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)（字幕原文：“起床战争源于兄弟二人之一的‘起床’”） | 低（单一来源，旁白用“据说”） |
+| 9 | 2016-09 | Yourcraft 关服。B 站专栏的说法：2016 下半年起持续遭攻击，9 月关服；参考视频的说法：被人以“ICP 个人备案而非公司备案”为由举报，当时创始人未成年，服务器在同时在线最高时关停 | “关服的原因说法不一：有玩家回忆是持续遭到攻击，视频里则说是备案问题被人举报……2016年9月，YC 关服” | [哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/)、[B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)；樱花 B 站动态里的旧梗“yc 要在 2016 年春节更新新地图啦”也说明 2016 年初仍在运营 | 中（日期）；关服原因两说并列 |
+| 9a | — | 上线一周同时在线 3000，一个月破一万，最高峰 13000 人同时在线，需要排队进服；专栏的说法是“同时在线数千人” | “视频里说，YC 上线一个月，同时在线就突破一万，最高峰时有一万三千人” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)、[哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/) | 中低（两处来源数字不同，旁白注明是视频的说法） |
 | 10 | 2013-04-13 | Hypixel 服务器上线（Simon Collins-Laflamme、Philippe Touchette） | 画面字幕 | [Wikipedia: Hypixel](https://en.wikipedia.org/wiki/Hypixel) | 高 |
 | 11 | 2017-01-19 | Hypixel 原型大厅（Prototype Lobby）开放，Bed Wars 为首批原型游戏 | 同左 | [Hypixel Wiki (Fandom): Bed Wars](https://hypixel.fandom.com/wiki/Bed_Wars)、[Prototype Lobby](https://hypixel.fandom.com/wiki/Prototype_Lobby) | 高 |
 | 12 | 2017-06-29 | Hypixel Bed Wars 正式上线，第一个从原型大厅转正的游戏 | 同左 | 同上；[Hypixel 论坛: Happy Birthday, Hypixel Bed Wars](https://hypixel.net/threads/happy-birthday-hypixel-bed-wars.3781472/) | 高 |
@@ -33,13 +37,19 @@
 
 - “Rush 其实是 RubensChild 做的”——只在 Hypixel 论坛一条回复里出现，查不到任何旁证。
 - “GommeHD 抄的是 Funville.eu”——同样只有论坛单一说法。
-- “起床战争”这个译名来自某位服主的名字——检索摘要里出现过，但原文无法核对，疑为误读。
 - Hypixel 2020 年度回顾里的 Bed Wars 游玩总时长等数字——检索结果前后不一致，未采用。
 - 各模式的具体上线日期（如 4v4、梦幻模式）——查不到可靠日期，只用“如今有……”描述现状。
 
+### 参考视频里没采用的说法
+
+- “起床战争火爆的开端其实最早是在国内”“这是一个国人优化的玩法”：2014 年德国 GommeHD 的 BedWars 已经很火（第 4、5 条），说“最早”不成立；YC 对玩法的改良可以讲（第 8b 条），但不能说成源头。
+- “YC 源码流出海外，成就了海外的 MC 小游戏服”：查不到任何旁证。
+- “Hypixel 注意到 YC 停办后玩家怀念起床玩法，打磨一年后上线”：Hypixel 方面的公开记录只有 2017-01 原型大厅、2017-06 正式上线（第 11、12 条），没有提到 YC。
+- “2020 年拳头游戏收购了 Hypixel”：拳头收购的是开发 Hytale 的 Hypixel Studios，不是 Hypixel 服务器。
+- 创始人的感情经历、如今公司规模等个人信息，与玩法历史无关，不写。
+
 ## 参考视频
 
-- 用户提供：<https://www.bilibili.com/video/BV1QfLBznEzy/>，《【十年网龄】当年中国最大MC服务器为何关闭？解密起床战争玩法的背后故事》，UP 主“国电武术馆馆长”。
-- 制作环境的出口网络策略拦截了 bilibili.com，视频本身还没看到。以上标题、UP 主来自搜索结果；搜索摘要里的简介说，视频讲的是起床战争玩法在国内的来历，以及“中国 MC 史上最大的服务器”因服主和主创是未成年人而关闭。
-- 这条“服主未成年”的说法目前只有这一处来源，没写进旁白。片中 Yourcraft 关服的表述（2016 年 9 月、持续遭攻击等问题）以哔哩哔哩专栏 cv899474 为准。
-- 另一条知乎回答（[非动不定点](https://www.zhihu.com/question/548627422/answer/3422016562)）把 Yourcraft 引入“起床战争”记在 2016 年，与第 8 条的 2015 说法不一致，旁白继续用“2015年前后”。
+- 用户提供：<https://www.bilibili.com/video/BV1QfLBznEzy/>，《【十年网龄】当年中国最大MC服务器为何关闭？解密起床战争玩法的背后故事》，UP 主“国电武术馆馆长”，时长 6:58。
+- 制作环境拦截了 bilibili.com，视频由用户下载 480p 版本后经私有仓库中转。用 SenseVoice 转写旁白，并对照画面内嵌字幕校正，每 4 秒抽一帧核对画面里的截图和数字。
+- 采用的内容见第 8a、8b、8c、9、9a 条，旁白里都注明“据 B 站 UP 主国电武术馆馆长的视频介绍”“视频里说”“据说”；没采用的说法和理由见上一节。

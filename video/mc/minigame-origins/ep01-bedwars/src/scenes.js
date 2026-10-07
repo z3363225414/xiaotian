@@ -790,6 +790,8 @@ SCENES.eggwars = {
 };
 
 // =================================================================== 7. 国内 Yourcraft（2015–2016）
+// 创办人、玩法改良、峰值人数和关服原因来自 B 站 UP 主“国电武术馆馆长”的视频（BV1QfLBznEzy），旁白里都注明了出处。
+const YC_FOUNDERS = [[-0.9, 3.2], [1.9, 3.2]];
 function ycWorld() {
   return once('yc', () => {
     const st = new Stage({ preset: 'red', focus: [0, 0, 0], shadowSpan: 22, cloudY: 26 });
@@ -801,54 +803,157 @@ function ycWorld() {
     const lamps = posts.map(([x, z]) => lamp(st, x + 0.5, 4.5, z + 0.5, '#ff9a5a', 12, 12));
     const spots = [];
     const R = rng(204);
-    for (let i = 0; i < 64; i++) { const a = R() * Math.PI * 2, r = 1.5 + Math.sqrt(R()) * 6.2; spots.push([0.5 + Math.cos(a) * r, 1, 0.5 + Math.sin(a) * r, R() * Math.PI * 2, ['red', 'blue', 'green', 'yellow'][i % 4]]); }
+    for (let i = 0; i < 64; i++) {
+      const a = R() * Math.PI * 2, r = 1.5 + Math.sqrt(R()) * 6.2, ry = R() * Math.PI * 2;
+      const x = 0.5 + Math.cos(a) * r, z = 0.5 + Math.sin(a) * r;
+      if (YC_FOUNDERS.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < 1.3) || Math.hypot(x - 4.5, z - 3.6) < 1.6) continue;
+      spots.push([x, 1, z, ry, ['red', 'blue', 'green', 'yellow'][i % 4]]);
+    }
     const crowd = makeCrowd(spots, 7); st.add(crowd);
     const word = voxelText('起床战争', { block: 'gold', size: 0.28, seed: 8 }); word.mesh.position.set(0.5, 6.2, 7); st.add(word.mesh);
-    const fx = new Bursts(220); st.add(fx.mesh);
+    const fx = new Bursts(260); st.add(fx.mesh);
+    const tu = wordTime('L24c', '可升级');
+    fx.add(tu + 0.1, [4.5, 2.4, 3.6], { n: 40, speed: 3.5, gravity: 4, size: 0.08, colors: ['#5fe8de', '#2fd36a', '#ffffff'], seed: 43, life: 1.1 });
     fx.add(wordTime('L25', '起床战争') + 0.3, [0.5, 6.2, 7], { n: 70, speed: 6, gravity: 5, size: 0.1, colors: ['#ffd24d', '#ff7a3a', '#ffffff'], seed: 41, life: 1.5 });
     const bed = makeBed('red'); at(bed, 0.5, 1, 0.5, 0); st.add(bed);
-    return { st, lamps, crowd, word, fx, bed, n: spots.length };
+    // 两位创办人：樱花（粉）和起床（蓝）
+    const sakura = makePlayer({ skin: { shirt: '#f28dbb', hair: '#2a1d16', seed: 61 } }); at(sakura, YC_FOUNDERS[0][0], 1, YC_FOUNDERS[0][1], 0.25); st.add(sakura);
+    const qc = makePlayer({ skin: { shirt: '#4c9dff', hair: '#1c1a1a', seed: 62 } }); at(qc, YC_FOUNDERS[1][0], 1, YC_FOUNDERS[1][1], -0.25); st.add(qc);
+    // 资源池：铁、金按时间产出，用钻石升级后多出绿宝石
+    const pads = [blockMesh('stone_dark'), blockMesh('stone_dark')];
+    pads[0].position.set(4, 1.5, 3.6); pads[1].position.set(5, 1.5, 3.6); st.add(...pads);
+    const pool = [popper(st, 'ingot', 'ingot_iron', 4, 2, 3.6, 3), popper(st, 'ingot', 'ingot_gold', 5, 2, 3.6, 2), popper(st, 'gem', 'gem_emerald', 4.5, 2.3, 3.6, 2, 0.5)];
+    const glowUp = makeGlow('#2fd36a', 3.4, 0); glowUp.position.set(4.5, 2.6, 3.6); st.add(glowUp);
+    // 道具：回城卷轴、击退棒，悬在两位创办人头顶之间
+    const items = [itemMesh('scroll', 'scroll', 1), itemMesh('stick', 'stick_kb', 1)];
+    const halos = items.map(() => makeGlow('#ffe9a8', 2.2, 0));
+    items.forEach((m, i) => { m.position.set(-0.15 + i * 1.4, 3.6, 3.4); halos[i].position.set(-0.15 + i * 1.4, 3.6, 3.2); st.add(halos[i], m); });
+    return { st, lamps, crowd, word, fx, bed, n: spots.length, sakura, qc, pads, pool, glowUp, items, halos, tu };
   });
 }
 SCENES.china_yc = {
   year: t => (t < L('L27').start - 0.08 ? 2015 : 2016),
-  cuts: cuts('L25', 'L26', 'L27'),
-  cues() { return [{ t: wordTime('L24', '2015'), sfx: 'stamp' }, { t: wordTime('L24', 'Yourcraft'), sfx: 'pop' }, { t: L('L25').start + 0.1, sfx: 'whoosh' }, { t: wordTime('L25', '起床战争') + 0.3, sfx: 'boom' }, { t: L('L26').start + 0.2, sfx: 'rise' }, { t: L('L27').start + 0.2, sfx: 'glitch' }, { t: wordTime('L27', '关服'), sfx: 'off' }, { t: wordTime('L27', '关服') + 0.15, sfx: 'stamp' }]; },
+  cuts: cuts('L24a', 'L24c', 'L25', 'L26', 'L27'),
+  cues() {
+    const tc = wordTime('L27b', '关服');
+    return [
+      { t: wordTime('L24', '2015'), sfx: 'stamp' }, { t: wordTime('L24', 'Yourcraft'), sfx: 'pop' },
+      { t: L('L24a').start + 0.1, sfx: 'whoosh' }, { t: wordTime('L24b', '樱花'), sfx: 'pop' }, { t: wordTime('L24b', '起床'), sfx: 'pop' },
+      { t: L('L24c').start + 0.1, sfx: 'whoosh' }, { t: wordTime('L24c', '经济系统'), sfx: 'coin' }, { t: wordTime('L24c', '可升级'), sfx: 'rise' },
+      { t: wordTime('L24d', '回城卷轴'), sfx: 'pop' }, { t: wordTime('L24d', '击退棒'), sfx: 'pop' },
+      { t: L('L25').start + 0.1, sfx: 'whoosh' }, { t: wordTime('L25', '起床战争') + 0.3, sfx: 'boom' }, { t: wordTime('L25a', '网名'), sfx: 'ding' },
+      { t: L('L26').start + 0.2, sfx: 'rise' }, { t: wordTime('L26', '突破一万'), sfx: 'pop' }, { t: wordTime('L26', '一万三千'), sfx: 'ding' },
+      { t: wordTime('L27', '有玩家回忆'), sfx: 'pop' }, { t: wordTime('L27a', '视频里'), sfx: 'pop' },
+      { t: L('L27b').start + 0.05, sfx: 'glitch' }, { t: tc, sfx: 'off' }, { t: tc + 0.15, sfx: 'stamp' },
+    ];
+  },
   frame(t, s) {
     const S = ycWorld(), st = S.st;
-    const ph = phase(t, [[s.start, 'intro'], [L('L25').start - 0.08, 'name'], [L('L26').start - 0.08, 'crowd'], [L('L27').start - 0.08, 'down']]);
+    const ph = phase(t, [[s.start, 'intro'], [L('L24a').start - 0.08, 'founders'], [L('L24c').start - 0.08, 'build'], [L('L25').start - 0.08, 'name'], [L('L26').start - 0.08, 'crowd'], [L('L27').start - 0.08, 'down']]);
     S.word.mesh.visible = ph === 'name';
     if (ph === 'name') S.word.update(t, L('L25').start + 0.05, 0.9, 0.9);
-    S.fx.update(ph === 'name' ? t : -1);
-    const tc = wordTime('L27', '关服');
-    const on = ph === 'crowd' ? i => E.outBack(prog(t, L('L26').start + 0.2 + (i / S.n) * 2.6, 0.35)) : ph === 'down' ? i => 1 - E.inCubic(prog(t, L('L27').start + 0.3 + hash(i) * (tc - L('L27').start - 0.3), 0.3)) : () => 0;
+    S.fx.update(ph === 'name' || ph === 'build' ? t : -1);
+    // 创办人：点到名字时挥手
+    const ts = wordTime('L24b', '樱花'), tq = wordTime('L24b', '起床');
+    const wave = (t0) => (t > t0 && t < t0 + 1.6 ? t * 7 : 0);
+    S.sakura.pose({ look: [0.15, 0.05], wave: ph === 'founders' ? wave(ts) : 0, cheer: ph === 'crowd' ? 0.6 : 0 });
+    S.qc.pose({ look: [-0.15, 0.05], wave: ph === 'founders' ? wave(tq) : 0, cheer: ph === 'crowd' ? 0.6 : 0 });
+    // 资源池与道具只在“改良”这一段出现
+    const build = ph === 'build';
+    S.pads.forEach(p => { p.visible = build; });
+    S.pool[0].update(t, 1.2, build); S.pool[1].update(t, 1.8, build); S.pool[2].update(t, 1.5, build && t > S.tu + 0.2);
+    S.glowUp.material.opacity = build ? 0.7 * env(t, S.tu, L('L25').start, 0.3, 0.4) : 0;
+    const ti = [wordTime('L24d', '回城卷轴'), wordTime('L24d', '击退棒')];
+    S.items.forEach((m, i) => {
+      const k = build ? E.outBack(prog(t, ti[i] - 0.1, 0.45)) : 0;
+      m.visible = k > 0.002; m.scale.setScalar(k + 0.0001);
+      m.position.y = 3.6 + Math.sin(t * 2.2 + i) * 0.1; m.rotation.y = Math.sin(t * 1.4 + i * 1.3) * 0.45;
+      S.halos[i].material.opacity = 0.55 * clamp(k);
+    });
+    // 人群：同时在线时涌进来，关服时一个个消失
+    const tc = wordTime('L27b', '关服');
+    const on = ph === 'crowd' ? i => E.outBack(prog(t, L('L26').start + 0.2 + (i / S.n) * 2.6, 0.35))
+      : ph === 'down' ? i => 1 - E.inCubic(prog(t, L('L27').start + 0.3 + hash(i) * (tc - L('L27').start - 0.3), 0.3)) : () => 0;
     S.crowd.update(t, on);
     S.crowd.group.visible = ph === 'crowd' || ph === 'down';
-    const flick = ph === 'down' ? (t < tc ? (hash(Math.floor(t * 14)) > 0.35 ? 1 : 0.2) : 0) : 1;
+    const flick = ph === 'down' && t > L('L27b').start - 0.08 ? (t < tc ? (hash(Math.floor(t * 14)) > 0.35 ? 1 : 0.2) : 0) : 1;
     S.lamps.forEach(l => { l.intensity = 12 * flick; });
     if (ph === 'down') st.setPreset(mixPreset('red', 'night', prog(t, tc, 0.8)));
     else if (st.preset !== 'red') st.setPreset('red');
-    if (ph === 'intro') shot(st, t, [[s.start, [16, 9, 16, 0.5, 1.5, 0.5, 38]], [L('L25').start, [11, 6.5, 13, 0.5, 2, 0.5, 38]]], E.inOutSine);
-    else if (ph === 'name') shot(st, t, [[L('L25').start, [0.5, 6.0, 25, 0.5, 5.8, 5, 40]], [L('L26').start, [0.5, 6.4, 22.5, 0.5, 6.0, 5, 40]]], E.inOutSine);
+    if (ph === 'intro') shot(st, t, [[s.start, [16, 9, 16, 0.5, 1.5, 0.5, 38]], [L('L24a').start, [11, 6.5, 13, 0.5, 2, 0.5, 38]]], E.inOutSine);
+    else if (ph === 'founders') shot(st, t, [[L('L24a').start, [3.6, 3.5, 13.5, 0.5, 2.0, 2.6, 34]], [L('L24c').start, [2.0, 3.0, 10.8, 0.5, 2.0, 2.8, 34]]], E.inOutSine);
+    else if (ph === 'build') shot(st, t, [[L('L24c').start, [1.6, 5.0, 15.0, 1.4, 2.4, 2.8, 38]], [L('L25').start, [1.0, 4.4, 13.6, 1.2, 2.4, 2.8, 38]]], E.inOutSine);
+    else if (ph === 'name') shot(st, t, [[L('L25').start, [0.5, 6.0, 25, 0.5, 5.8, 5, 40]], [L('L26').start, [0.5, 6.5, 22, 0.5, 6.0, 5, 40]]], E.inOutSine);
     else orbit(st, [0.5, 1, 0.5], 19 - prog(t, L('L26').start, 8) * 3, 10, 0.6 + (t - L('L26').start) * 0.06, 40);
     return st;
   },
   overlay(g, t, s, st) {
-    if (t < L('L25').start - 0.08) {
-      lowerThird(g, t, wordTime('L24', 'Yourcraft'), L('L25').start - 0.1, 'Yourcraft（YC）', '国内小游戏服务器', { y: 470, size: 60, color: '#ff7a4a' });
-      O.dateCard(g, t, wordTime('L24', '2015'), 120, 300, '2015 前后', '据国内玩家考证', { t1: L('L25').start - 0.1, accent: '#ffb27a' });
+    const src = (t0, t1) => O.chip(g, W - 110, 150, '据 B 站 UP 主「国电武术馆馆长」视频', { size: 26, align: 'right', color: '#ffd9b8', alpha: env(t, t0, t1, 0.3, 0.3) });
+    if (t < L('L24a').start - 0.08) {
+      lowerThird(g, t, wordTime('L24', 'Yourcraft'), L('L24a').start - 0.1, 'Yourcraft（YC）', '国内小游戏服务器', { y: 470, size: 60, color: '#ff7a4a' });
+      O.dateCard(g, t, wordTime('L24', '2015'), 120, 300, '2015 前后', '据国内玩家考证', { t1: L('L24a').start - 0.1, accent: '#ffb27a' });
+    } else if (t < L('L24c').start - 0.08) {
+      src(L('L24a').start + 0.2, L('L24c').start - 0.1);
+      const S = ycWorld();
+      [[S.sakura, '樱花', '初中生', '#f28dbb', wordTime('L24b', '樱花'), -1], [S.qc, '起床', '在澳洲留学', '#7db8ff', wordTime('L24b', '起床'), 1]].forEach(([p, name, sub, col, t0, side]) => {
+        if (t < t0 - 0.1) return;
+        const pos = p.group.position;
+        const [x, y] = project(st, pos.x, pos.y + 2.2, pos.z);
+        O.callout(g, t, t0 - 0.1, x, y, `${name} · ${sub}`, { dx: 170 * side, dy: -60, size: 36, color: col });
+      });
+    } else if (t < L('L25').start - 0.08) {
+      src(L('L24c').start + 0.2, L('L25').start - 0.1);
+      const items = [
+        ['参考：德国 BedWars', 'tile:wool_red', wordTime('L24c', 'BedWars')],
+        ['经济系统（借鉴 MOBA）', 'sprite:coin:coin', wordTime('L24c', '经济系统')],
+        ['资源池可用钻石升级', 'sprite:gem:gem_diamond', wordTime('L24c', '可升级')],
+        ['回城卷轴', 'sprite:scroll:scroll', wordTime('L24d', '回城卷轴')],
+        ['击退棒', 'sprite:stick:stick_kb', wordTime('L24d', '击退棒')],
+      ];
+      O.reveal(g, t, L('L24c').start + 0.1, 90, 170, 600, 470, () => {
+        O.glass(g, 110, 190, 540, 430, { r: 22, accent: '#ff7a4a' });
+        O.txt(g, 'YC 的改良', 146, 252, { size: 40, weight: 900, color: '#fff', shadow: false });
+        items.forEach(([label, icon, t0], i) => {
+          const a = prog(t, t0 - 0.15, 0.3);
+          if (a <= 0) return;
+          const yy = 318 + i * 62;
+          O.pixelIcon(g, icon, 166, yy - 12, 40, a);
+          O.txt(g, label, 204, yy, { size: 32, weight: 700, color: '#fff', shadow: false, alpha: a });
+        });
+      }, { t1: L('L25').start - 0.05 });
     } else if (t < L('L26').start - 0.08) {
       const t0 = L('L25').start;
-      O.chip(g, W / 2, 190, 'Bed Wars  →  中文名', { size: 36, align: 'center', alpha: env(t, t0 + 0.1, L('L26').start - 0.1, 0.3, 0.2) });
+      O.chip(g, W / 2, 190, 'Bed Wars  →  中文名', { size: 36, align: 'center', alpha: env(t, t0 + 0.1, L('L25a').start - 0.1, 0.3, 0.2) });
+      const tn = L('L25a').start;
+      if (t > tn) {
+        const k = E.outBack(prog(t, tn + 0.1, 0.45));
+        g.save(); g.translate(W / 2, 190); g.scale(k, k);
+        O.chip(g, 0, 0, '创始人网名“起床”  →  起床战争（据说）', { size: 36, align: 'center', color: '#ffd24d', icon: 'tile:wool_red' });
+        g.restore();
+      }
     } else if (t < L('L27').start - 0.08) {
-      O.statement(g, t, wordTime('L26', '同时在线') - 0.3, L('L27').start - 0.1, '同时在线 · 数千人', { y: 250, size: 88, color: '#fff' });
-      const tb = wordTime('L26', '国内最大');
-      if (t > tb) O.chip(g, W / 2, 340, '“国内最大的小游戏服务器”（玩家称）', { size: 36, align: 'center', color: '#ffd9b8', alpha: prog(t, tb, 0.3) });
+      src(L('L26').start + 0.2, L('L27').start - 0.1);
+      topScrim(g, env(t, L('L26').start, L('L27').start, 0.4, 0.3), 620);
+      const t1 = wordTime('L26', '突破一万'), t2 = wordTime('L26', '一万三千');
+      O.statement(g, t, t1 - 0.3, t2 - 0.25, '上线一个月 · 同时在线破万', { y: 270, size: 80, color: '#fff' });
+      O.statement(g, t, t2 - 0.2, L('L27').start - 0.1, '最高峰 13,000 人同时在线', { y: 270, size: 88, color: '#fff', gradient: ['#ffffff', '#ffd24d'], sub: '当时国内同时在线最多的服务器' });
     } else {
-      const tc = wordTime('L27', '关服');
-      if (t < tc) glitch(g, t);
+      const tc = wordTime('L27b', '关服');
+      topScrim(g, prog(t, L('L27').start - 0.08, 0.4), 560);
+      if (t > L('L27b').start - 0.08 && t < tc) glitch(g, t);
+      const cards = [
+        ['说法一', '持续遭到攻击', '玩家回忆 · B 站专栏', wordTime('L27', '有玩家回忆') - 0.2, 150],
+        ['说法二', '备案问题被举报', 'UP 主视频 · 当时服主未成年', wordTime('L27a', '视频里') - 0.2, 1010],
+      ];
+      for (const [k, head, sub, t0, x] of cards) {
+        O.reveal(g, t, t0, x - 20, 150, 800, 230, () => {
+          O.glass(g, x, 170, 760, 190, { r: 20, accent: '#ff8a7a' });
+          O.txt(g, k, x + 36, 222, { size: 28, weight: 700, color: '#ffb8b0', shadow: false, spacing: 4 });
+          O.txt(g, head, x + 36, 286, { size: 52, weight: 900, color: '#fff', shadow: false });
+          O.txt(g, sub, x + 38, 334, { size: 26, weight: 500, color: O.COL.mute, shadow: false });
+        }, { t1: L('L27b').start + 0.2 });
+      }
       O.stamp(g, t, tc + 0.15, W / 2, 330, '2016.09 · 关服', { size: 64, color: '#d0d0d0', rot: -0.05 });
-      O.chip(g, W / 2, 450, '持续遭受攻击等问题', { size: 32, align: 'center', color: '#ffb8b0', alpha: env(t, L('L27').start + 0.5, s.end, 0.3, 0.3) });
     }
   },
 };

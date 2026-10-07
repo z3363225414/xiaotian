@@ -4,7 +4,7 @@
 
 | 集数 | 主题 | 成片 | 时长 |
 |------|------|------|------|
-| EP01 | 起床战争（Bed Wars）的由来 | [`ep01-bedwars/out/ep01-bedwars-1080p.mp4`](ep01-bedwars/out/ep01-bedwars-1080p.mp4) | 4:03 |
+| EP01 | 起床战争（Bed Wars）的由来 | [`ep01-bedwars/out/ep01-bedwars-1080p.mp4`](ep01-bedwars/out/ep01-bedwars-1080p.mp4) | 4:36 |
 
 EP01 相关文件：
 
@@ -27,7 +27,7 @@ facts.md ──> script.json ──tts.py──> 每句配音 + timeline.json（
           render.mjs frames ──> 7288 帧 JPEG ──ffmpeg──> MP4
 ```
 
-1. **先核实史实，再写稿。** 每条史实至少两处来源交叉印证；只有社区考证的说法（比如“起床战争”这个中文名来自 Yourcraft），在旁白里明确说“据玩家考证”。
+1. **先核实史实，再写稿。** 每条史实至少两处来源交叉印证；只有社区考证的说法（比如“起床战争”这个中文名来自 Yourcraft），在旁白里明确说“据玩家考证”。用户提供的参考视频先转写成文字、逐帧核对，采用的内容注明出处（“据 B 站 UP 主……的视频介绍”），没采用的说法在 `facts.md` 里写明理由。
 2. **配音**用离线的 [Kokoro](https://github.com/k2-fsa/sherpa-onnx) 中文男声（zm_yunxi），逐句合成。英文专名单独补了读音词典。合成完再用 SenseVoice 语音识别回听，逐句算字错率，读不准的句子改写后重新合成。
 3. **时间轴由配音决定。** 每句的起止时间写进 `timeline.json`，镜头和动画都按“某句话里的某个词”触发，比如 `wordTime('L11', '方块')`。改了配音时长，画面会自动跟着对齐。
 4. **画面是实时渲染的 3D 方块世界**，全部由代码生成：
