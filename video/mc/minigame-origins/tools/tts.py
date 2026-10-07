@@ -84,8 +84,13 @@ def synth_qwen(todo, voice):
     py = os.environ.get('QWEN_PY', sys.executable)
     with tempfile.TemporaryDirectory() as tmp:
         jobs = [{'text': say, 'out': os.path.join(tmp, f"{line['id']}.wav"), 'take': line.get('take', 0)} for line, say, _ in todo]
-        cfg = {'model': os.path.join(MODELS, voice.get('model', 'Qwen3-TTS-12Hz-1.7B-CustomVoice')), 'speaker': voice['speaker'],
-               'instruct': voice.get('instruct', ''), 'language': voice.get('language', 'Chinese'), 'seed': voice.get('seed', 7), 'jobs': jobs}
+        cfg = {'mode': voice.get('mode', 'custom'), 'model': os.path.join(MODELS, voice.get('model', 'Qwen3-TTS-12Hz-1.7B-CustomVoice')),
+               'speaker': voice.get('speaker'), 'instruct': voice.get('instruct', ''), 'language': voice.get('language', 'Chinese'),
+               'seed': voice.get('seed', 7), 'jobs': jobs}
+        if cfg['mode'] == 'clone':
+            # 参考音频随仓库提供（设计出来的声音，不是真人）
+            cfg['ref_audio'] = os.path.join(ROOT, voice['ref_audio'])
+            cfg['ref_text'] = open(os.path.join(ROOT, voice['ref_text']), encoding='utf-8').read().strip()
         jf = os.path.join(tmp, 'jobs.json')
         json.dump(cfg, open(jf, 'w', encoding='utf-8'), ensure_ascii=False)
         subprocess.run([py, os.path.join(ROOT, 'tools', 'qwen_tts_worker.py'), jf], check=True)

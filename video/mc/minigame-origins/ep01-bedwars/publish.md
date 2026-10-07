@@ -26,7 +26,7 @@
 - Hypixel Wiki：Bed Wars（原型大厅 2017-01-19，正式上线 2017-06-29）
 - 网易《我的世界》官网：Hypixel 随中国版上线（2017-07）、Hypixel 中国版停运公告（2020-06-30）
 - 知乎：“Minecraft 中谁第一个提出了‘起床战争’的玩法？”；哔哩哔哩专栏 cv899474（Yourcraft）
-- B 站 UP 主国电武术馆馆长：BV1QfLBznEzy（YC 的创办人、玩法改良、人数峰值与关服经过）
+- B 站视频 BV1QfLBznEzy：一位 UP 主对 YC 服主“樱花”的采访回顾（YC 的创办人、玩法改良、人数峰值与关服经过）
 - Wikipedia：Hypixel（2021-04-16 约 21.6 万人同时在线）
 
 完整核查表与链接见项目仓库 `facts.md`。

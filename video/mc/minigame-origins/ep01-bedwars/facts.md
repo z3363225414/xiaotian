@@ -18,7 +18,7 @@
 | 6 | 2015-05-07 | 开源插件 **BedwarsRel**（作者 Yannici）发布于 Spigot；默认资源为铜（砖）、铁、金 + 村民商店 | “经典德式 BedWars 用铜、铁、金……2015年，开源插件 BedwarsRel 发布” | [SpigotMC: Bedwars-Rel](https://www.spigotmc.org/resources/bedwars-rel.6799/)、[GitHub: BedwarsRel](https://github.com/BedwarsRel/BedwarsRel)、[BukkitDev: BedwarsRel](https://dev.bukkit.org/projects/bedwars-rel) | 高 |
 | 7 | 2015-06-20 | **CubeCraft** 推出 **EggWars**：床换成龙蛋，资源生成器可升级 | “2015年6月20日，CubeCraft 推出 EggWars” | [CubeCraft 论坛: OG EggWars release date](https://www.cubecraft.net/threads/og-eggwars-realese-date.373612/)、[EggWars 10th birthday](https://www.cubecraft.net/threads/community-feedback-suggestion-eggwars-10th-birthday.376512/) | 中高 |
 | 8 | 2015 前后 | 国内服务器 **Yourcraft（YC）** 引入该玩法并使用中文名“起床战争”（知乎考证：其微博最早于 2015-10-01 公测时提到；百度百科写作 2016 年） | “2015年前后，国内服务器 Yourcraft，也就是 YC，把这个玩法带进了中文圈” | [知乎: Minecraft中谁第一个提出了“起床战争”的玩法？](https://www.zhihu.com/question/548627422)、[哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/)、[百度百科: 起床战争](https://baike.baidu.com/item/%E8%B5%B7%E5%BA%8A%E6%88%98%E4%BA%89/22850270)、[B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/) | 中（来源间年份 2015/2016 不一致，故用“前后”） |
-| 8a | — | YC 由两位玩家创办：当时读初中的“樱花”，和在澳洲留学、QQ 昵称“起床”的玩家 | “据 B 站 UP 主国电武术馆馆长的视频介绍……” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)；樱花本人的 B 站账号“一个小樱花”简介写着“游戏制作人，作品《起床战争》……”，视频 06:00 前后有截图 | 中低（单一视频来源，旁白注明出处） |
+| 8a | — | YC 由两位玩家创办：当时读初中的“樱花”，和在澳洲留学、QQ 昵称“起床”的玩家 | “有位 UP 主联系上了当年的 YC 服主‘樱花’……按节目里的说法，YC 是两个年轻人办起来的” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)；樱花本人的 B 站账号“一个小樱花”简介写着“游戏制作人，作品《起床战争》……”，视频 06:00 前后有截图 | 中低（单一视频来源，旁白注明出处） |
 | 8b | — | 两人以德国社区的护床玩法为蓝本（视频称“保护床”小模组），把 1v1 改成组队对战，借鉴 MOBA 做了经济系统：资源池按时间产铁、金，可用钻石升级出绿宝石；还加了副岛、地形高低差和回城卷轴、击退棒等道具 | “他们参考德国的 BedWars，借鉴 MOBA 游戏做了经济系统和可升级的资源池，还加入了回城卷轴、击退棒等道具” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/) | 中低（同上） |
 | 8c | — | “起床战争”这个名字来自创始人之一“起床”的网名 | “据说，这个名字就来自‘起床’的网名” | [B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)（字幕原文：“起床战争源于兄弟二人之一的‘起床’”） | 低（单一来源，旁白用“据说”） |
 | 9 | 2016-09 | Yourcraft 关服。B 站专栏的说法：2016 下半年起持续遭攻击，9 月关服；参考视频的说法：被人以“ICP 个人备案而非公司备案”为由举报，当时创始人未成年，服务器在同时在线最高时关停 | “关服的原因说法不一：有玩家回忆是持续遭到攻击，视频里则说是备案问题被人举报……2016年9月，YC 关服” | [哔哩哔哩专栏 cv899474](https://www.bilibili.com/read/cv899474/)、[B 站 BV1QfLBznEzy（UP 主：国电武术馆馆长）](https://www.bilibili.com/video/BV1QfLBznEzy/)；樱花 B 站动态里的旧梗“yc 要在 2016 年春节更新新地图啦”也说明 2016 年初仍在运营 | 中（日期）；关服原因两说并列 |
@@ -52,4 +52,4 @@
 
 - 用户提供：<https://www.bilibili.com/video/BV1QfLBznEzy/>，《【十年网龄】当年中国最大MC服务器为何关闭？解密起床战争玩法的背后故事》，UP 主“国电武术馆馆长”，时长 6:58。
 - 制作环境拦截了 bilibili.com，视频由用户下载 480p 版本后经私有仓库中转。用 SenseVoice 转写旁白，并对照画面内嵌字幕校正，每 4 秒抽一帧核对画面里的截图和数字。
-- 采用的内容见第 8a、8b、8c、9、9a 条，旁白里都注明“据 B 站 UP 主国电武术馆馆长的视频介绍”“视频里说”“据说”；没采用的说法和理由见上一节。
+- 采用的内容见第 8a、8b、8c、9、9a 条。按用户要求旁白里不点 UP 主的名字，只说“有位 UP 主联系上了当年的 YC 服主‘樱花’，做过一期回顾”，转述时用“按节目里的说法”“节目里说”“据说”；没采用的说法和理由见上一节。

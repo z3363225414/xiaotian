@@ -1,17 +1,19 @@
 {
   "title": "我的世界小游戏起源 · EP01 起床战争",
   "voice": {
-    "engine": "kokoro",
-    "speaker": 50,
-    "speaker_name": "zm_yunxi",
-    "speed": 1.0,
+    "engine": "qwen",
+    "model": "Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "speaker": "Dylan",
+    "instruct": "用自然、放松的语气，像在给朋友讲一个有意思的故事，不要播音腔",
+    "language": "Chinese",
+    "seed": 7,
     "tighten": {
-      "longest": 0.24,
-      "keep": 0.18,
+      "longest": 0.5,
+      "keep": 0.38,
       "thresh": 0.004
     }
   },
-  "notes": "sub = 字幕原文（画面显示）；say = 送进 TTS 的朗读文本（数字转汉字、英文专名改成读得准的写法）。省略 say 表示与 sub 相同。gap = 本句之后的停顿（秒）。所有史实见 facts.md。",
+  "notes": "sub = 字幕原文（画面显示）；say = Kokoro 用的朗读文本；say_qwen = Qwen3-TTS 的朗读文本（省略时由 tools/tts.py 从 sub 自动整理）。take = 重录编号（换一个数字就是换一遍随机种子重念）。gap = 本句之后的停顿（秒）。所有史实见 facts.md。",
   "scenes": [
     {
       "id": "cold",
