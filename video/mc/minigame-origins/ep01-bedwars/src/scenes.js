@@ -992,12 +992,12 @@ SCENES.hypixel = {
       const tw = wordTime('L28', '推向');
       O.statement(g, t, tw, L('L29').start - 0.1, '推向全世界', { y: 860, size: 64, color: '#fff' });
     } else if (t < L('L31').start - 0.08) {
-      O.chip(g, 110, 200, '原型大厅 · Prototype Lobby', { size: 34, color: '#cfe0ff', alpha: env(t, L('L29').start + 0.2, L('L31').start - 0.1, 0.3, 0.2) });
+      O.chip(g, 110, 165, '原型大厅 · Prototype Lobby', { size: 34, color: '#cfe0ff', alpha: env(t, L('L29').start + 0.2, L('L31').start - 0.1, 0.3, 0.2) });
       const S = hypGallery();
       const t1 = wordTime('L29', '2017');
-      O.dateCard(g, t, t1, 120, 400, '2017.01.19', '进入原型大厅', { t1: L('L30').start });
+      O.dateCard(g, t, t1, 120, 365, '2017.01.19', '进入原型大厅', { t1: L('L30').start });
       const t2 = wordTime('L30', '6月');
-      O.dateCard(g, t, t2, 120, 400, '2017.06.29', '正式上线', { accent: O.COL.green, t1: L('L31').start - 0.1 });
+      O.dateCard(g, t, t2, 120, 365, '2017.06.29', '正式上线', { accent: O.COL.green, t1: L('L31').start - 0.1 });
       O.stamp(g, t, wordTime('L30', '第一个'), 1500, 300, '第一个转正的原型游戏', { size: 40, color: O.COL.gold, t1: L('L31').start - 0.1 });
       const tb = wordTime('L29', 'Bed Wars');
       if (t > tb) { const [x, y] = project(st, 0.5, 1.6 + (t > S.tc ? 1.4 : 0), 0.5); O.callout(g, t, tb, x, y, 'Bed Wars', { dx: 160, dy: -150, size: 36, color: O.COL.gold, icon: 'tile:wool_red', t1: L('L31').start - 0.1 }); }
