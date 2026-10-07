@@ -132,7 +132,11 @@ SCENES.cold = {
     S.fpv.update({ swing, bob, bobAmt: walking ? 1 : 0 });
     return st;
   },
-  look(t) { return t >= L('C03').start - 0.08 ? 'grayscale(0.85) brightness(0.72) contrast(1.1)' : ''; },
+  look(t) {
+    const T = coldT();
+    if (t >= T.tDc && t < L('C02').start - 0.08) return 'brightness(0)';   // 断线时 3D 画面全黑，转场时不会透出广场
+    return t >= L('C03').start - 0.08 ? 'grayscale(0.85) brightness(0.72) contrast(1.1)' : '';
+  },
   // 合成后的整帧上做的效果（故障切片要切整幅画面）
   post(g, t) { const T = coldT(); if (t > T.tOff && t < T.tDc) glitch(g, t); },
   subLift(t) { return t >= L('C02').start - 0.08 ? H - HUD.HUD_TOP - 34 : 0; },
