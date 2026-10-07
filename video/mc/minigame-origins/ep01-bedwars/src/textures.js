@@ -297,6 +297,90 @@ export function makeSkin(o = {}) {
   return out;
 }
 
+// ---------------------------------------------------------------- 经典默认皮肤风格（自己画的像素图，照着“史蒂夫 / 亚历克斯”的配色和五官布局）
+// 脸（8×8）：H 头发 h 头发亮 S 皮肤 s 皮肤暗 W 眼白 E 瞳孔 N 鼻子 M 嘴 / 胡茬
+const FACES = {
+  steve: ['HHhHHhHH', 'HHHHHHHH', 'HSSSSSSH', 'SWESSEWS', 'SSSNNSSS', 'SSMSSMSS', 'SSMMMMSS', 'SSSSSSSS'],
+  alex: ['HHHHHHHH', 'HHHHHhHH', 'HHSSSSSS', 'HWESSEWS', 'HSSSSSSS', 'SSSSSSSS', 'SSSMMSSS', 'SSSSSSSS'],
+};
+export const CLASSIC = {
+  steve: { face: 'steve', skin: '#b4836a', skinD: '#9c6c55', hair: '#2e1e12', hair2: '#41291a', eye: '#4b3f8c', nose: '#8a5a44', mouth: '#5a3524', shirt: '#00a3a3', shirtD: '#008585', pants: '#3a3896', pantsD: '#2c2a74', shoes: '#575757', sleeve: 4 },
+  alex: { face: 'alex', skin: '#f0c4a0', skinD: '#d9a985', hair: '#cc6620', hair2: '#e5843a', eye: '#2f6b35', nose: '#e0ae8a', mouth: '#c4836a', shirt: '#5e9a3a', shirtD: '#4b7f2c', pants: '#6a4a2a', pantsD: '#55391f', shoes: '#4a4a4a', sleeve: 5, long: true },
+};
+// 服务器里常见的几种“换了衣服的史蒂夫”
+const VARIANTS = {
+  steve_hoodie: { base: 'steve', shirt: '#2b2d33', shirtD: '#1f2026', pants: '#33363d', pantsD: '#26282e', sleeve: 12 },
+  steve_white: { base: 'steve', shirt: '#e8e6e0', shirtD: '#c9c6bd', hair: '#5a3a1e', hair2: '#6e4826' },
+  steve_red: { base: 'steve', shirt: '#9e2b25', shirtD: '#7e211c', hair: '#1c1712', hair2: '#2a2219' },
+  alex_blue: { base: 'alex', shirt: '#3f5f9e', shirtD: '#31497c', hair: '#3a2416', hair2: '#4c301d' },
+  steve_suit: { base: 'steve', shirt: '#3d3f46', shirtD: '#2e3036', pants: '#2a2b30', pantsD: '#202125', sleeve: 12, skin: '#d9a07c', skinD: '#c08a68' },
+};
+export const SKIN_KINDS = ['steve', 'alex', ...Object.keys(VARIANTS)];
+export function classicSkin(kind = 'steve') {
+  const key = 'classic:' + kind;
+  if (_skins.has(key)) return _skins.get(key);
+  const v = VARIANTS[kind], C = { ...CLASSIC[v ? v.base : kind], ...(v || {}) };
+  const r = rng(kind.length * 31 + 7);
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const put = (x, y, hexc, k = 1) => { const col = hex(hexc), n = k * (0.97 + r() * 0.06); g.fillStyle = `rgb(${clamp(col[0] * n, 0, 255) | 0},${clamp(col[1] * n, 0, 255) | 0},${clamp(col[2] * n, 0, 255) | 0})`; g.fillRect(x, y, 1, 1); };
+  const fill = (rect, fn) => { const [x0, y0, w, h] = rect; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const col = fn(x, y, w, h); if (col) put(x0 + x, y0 + y, col[0], col[1] ?? 1); } };
+  const code = { H: C.hair, h: C.hair2, S: C.skin, s: C.skinD, W: '#f4f4f4', E: C.eye, N: C.nose, M: C.mouth };
+  const head = boxRects(...SKIN_PARTS.head);
+  fill(head.front, (x, y) => [code[FACES[C.face][y][x]]]);
+  fill(head.top, (x, y) => [(x + y) % 3 ? C.hair : C.hair2]);
+  fill(head.bottom, () => [C.skinD]);
+  fill(head.back, (x, y) => [y < (C.long ? 8 : 6) ? ((x * 3 + y) % 4 ? C.hair : C.hair2) : C.skinD]);
+  for (const side of ['right', 'left']) fill(head[side], (x, y) => {
+    if (C.long) return [y < 7 || (side === 'right' ? x < 5 : x > 2) ? (y % 3 ? C.hair : C.hair2) : C.skin];
+    return [y < 2 || (y < 4 && (side === 'right' ? x < 2 : x > 5)) ? C.hair : y === 4 && (side === 'right' ? x === 5 : x === 2) ? C.skinD : C.skin];
+  });
+  const body = boxRects(...SKIN_PARTS.body);
+  for (const [side, k] of [['front', 1], ['back', 0.92], ['right', 0.86], ['left', 0.86], ['top', 1.05], ['bottom', 0.8]]) {
+    fill(body[side], (x, y) => {
+      if (side === 'front' && y === 0 && x >= 3 && x <= 4 && C.sleeve < 12) return [C.skin];               // 领口
+      if (C.long && side === 'back' && y < 5 && x >= 2 && x <= 5) return [C.hair];                         // 亚历克斯的马尾
+      return [y >= 10 ? C.pants : (y === 9 || x === 0 || x === 7 ? C.shirtD : C.shirt), k];
+    });
+  }
+  for (const part of ['armR', 'armL']) {
+    const a = boxRects(...SKIN_PARTS[part]);
+    for (const [side, k] of [['front', 1], ['back', 0.9], ['right', 0.86], ['left', 0.86], ['top', 1], ['bottom', 0.8]]) {
+      fill(a[side], (x, y) => {
+        if (side === 'top') return [C.shirt];
+        if (side === 'bottom') return [C.skinD];
+        return y < C.sleeve ? [y === C.sleeve - 1 ? C.shirtD : C.shirt, k] : [C.skin, k * (y > 10 ? 0.93 : 1)];
+      });
+    }
+  }
+  for (const part of ['legR', 'legL']) {
+    const l = boxRects(...SKIN_PARTS[part]);
+    for (const [side, k] of [['front', 1], ['back', 0.9], ['right', 0.86], ['left', 0.86], ['top', 1], ['bottom', 0.8]]) {
+      fill(l[side], (x, y) => [y >= 10 ? C.shoes : (x === 0 && side === 'front') || y === 9 ? C.pantsD : C.pants, k]);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestMipmapLinearFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const out = { tex, canvas: c };
+  _skins.set(key, out);
+  return out;
+}
+// 染色皮革（起床战争里各队的护甲）
+const _leather = new Map();
+export function leatherTexture(color) {
+  if (_leather.has(color)) return _leather.get(color);
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const g = c.getContext('2d'), r = rng(hex(color)[0] + 3), b = hex(color);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const edge = x === 0 || y === 0 || x === 15 || y === 15, k = (edge ? 0.72 : 1) * (0.9 + r() * 0.16);
+    g.fillStyle = `rgb(${clamp(b[0] * k, 0, 255) | 0},${clamp(b[1] * k, 0, 255) | 0},${clamp(b[2] * k, 0, 255) | 0})`; g.fillRect(x, y, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  _leather.set(color, tex);
+  return tex;
+}
+
 // ---------------------------------------------------------------- 物品像素图（16×16，用于立体“掉落物”和 2D 图标）
 const SPR = {
   ingot: ['................', '................', '................', '................', '................', '......aaaaaaa...', '.....awwlllllla.', '....alllllllla..', '...allllllllla..', '..aaaaaaaaaaa...', '..ddddddddddd...', '................', '................', '................', '................', '................'],

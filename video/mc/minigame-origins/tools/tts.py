@@ -5,9 +5,14 @@
   python tools/tts.py ep01-bedwars            # 合成 + 回听 + 写 timeline / narration.wav / .srt
   python tools/tts.py ep01-bedwars --force    # 忽略缓存重新合成
 
+两种引擎（script.json 的 voice.engine）：
+  qwen    Qwen3-TTS CustomVoice（Apache-2.0），自带音色 + 文字描述语气，最像真人说话。
+          依赖 torch，单独装在 $QWEN_PY 指向的 Python 里，见 tools/qwen_tts_worker.py
+  kokoro  Kokoro（sherpa-onnx，Apache-2.0），快，但语调平
 依赖：pip install sherpa-onnx numpy soundfile
 模型（放在 $MODELS_DIR，默认 ./models）：
-  kokoro-multi-lang-v1_0                                  （TTS，Apache-2.0）
+  Qwen3-TTS-12Hz-1.7B-CustomVoice                         （TTS）
+  kokoro-multi-lang-v1_0                                  （TTS）
   sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17      （仅用于回听校对）
 下载地址见 README。
 """
@@ -15,7 +20,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 import sherpa_onnx
@@ -59,6 +66,45 @@ def kokoro():
         rule_fsts=f'{d}/date-zh.fst,{d}/phone-zh.fst,{d}/number-zh.fst',
         max_num_sentences=1)
     return sherpa_onnx.OfflineTts(cfg)
+
+
+def qwen_text(line):
+    """Qwen3-TTS 能直接念英文名和数字，就用字幕原文，只做两处处理：
+    去掉引号和破折号（换成逗号），去掉“2016年，”这类时间词后面的逗号（不然“年”会被单独拖出来）。"""
+    if 'say_qwen' in line:
+        return line['say_qwen']
+    s = line['sub'].replace('“', '').replace('”', '').replace('——', '，')
+    s = re.sub(r'([0-9]+年(?:[0-9]+月)?)，', r'\1', s)
+    s = re.sub(r'\s+', ' ', s).replace(' ，', '，')
+    return s
+
+
+def synth_qwen(todo, voice):
+    """todo: [(line, say, path)]。一次起一个子进程把缺的句子全合成完（模型只加载一次）。"""
+    py = os.environ.get('QWEN_PY', sys.executable)
+    with tempfile.TemporaryDirectory() as tmp:
+        jobs = [{'text': say, 'out': os.path.join(tmp, f"{line['id']}.wav"), 'take': line.get('take', 0)} for line, say, _ in todo]
+        cfg = {'model': os.path.join(MODELS, voice.get('model', 'Qwen3-TTS-12Hz-1.7B-CustomVoice')), 'speaker': voice['speaker'],
+               'instruct': voice.get('instruct', ''), 'language': voice.get('language', 'Chinese'), 'seed': voice.get('seed', 7), 'jobs': jobs}
+        jf = os.path.join(tmp, 'jobs.json')
+        json.dump(cfg, open(jf, 'w', encoding='utf-8'), ensure_ascii=False)
+        subprocess.run([py, os.path.join(ROOT, 'tools', 'qwen_tts_worker.py'), jf], check=True)
+        for (line, say, path), job in zip(todo, jobs):
+            x, sr = sf.read(job['out'], dtype='float32')
+            x = trim(x, sr)
+            if voice.get('tighten'):
+                x = tighten(x, sr, **voice['tighten'])
+            sf.write(path, resample(x, sr, SR), SR)
+
+
+def synth_kokoro(todo, voice):
+    tts = kokoro()
+    for line, say, path in todo:
+        a = tts.generate(say, sid=voice['speaker'], speed=voice.get('speed', 1.0))
+        x = trim(np.array(a.samples, dtype=np.float32), a.sample_rate)
+        if voice.get('tighten'):
+            x = tighten(x, a.sample_rate, **voice['tighten'])
+        sf.write(path, resample(x, a.sample_rate, SR), SR)
 
 
 def sense_voice():
@@ -140,22 +186,25 @@ def main():
     cache_dir = os.path.join(epdir, 'data', 'tts')
     os.makedirs(cache_dir, exist_ok=True)
 
-    tts = None
     asr = sense_voice()
     clips, report = {}, []
+    # 先找出缓存里没有的句子（同一句话 + 同一套声音设置 + 同一个 take 才算命中）
+    todo, paths = [], {}
     for scene in script['scenes']:
         for line in scene['lines']:
-            say = line.get('say', line['sub'])
-            key = hashlib.sha1(json.dumps([say, voice], ensure_ascii=False).encode()).hexdigest()[:12]
+            say = qwen_text(line) if voice.get('engine') == 'qwen' else line.get('say', line['sub'])
+            key = hashlib.sha1(json.dumps([say, voice, line.get('take', 0)], ensure_ascii=False).encode()).hexdigest()[:12]
             path = os.path.join(cache_dir, f"{line['id']}-{key}.wav")
+            paths[line['id']] = path
             if force or not os.path.exists(path):
-                tts = tts or kokoro()
-                a = tts.generate(say, sid=voice['speaker'], speed=voice.get('speed', 1.0))
-                x = trim(np.array(a.samples, dtype=np.float32), a.sample_rate)
-                if voice.get('tighten'):
-                    x = tighten(x, a.sample_rate, **voice['tighten'])
-                sf.write(path, resample(x, a.sample_rate, SR), SR)
-            x, _ = sf.read(path, dtype='float32')
+                todo.append((line, say, path))
+    if todo:
+        print(f"synthesizing {len(todo)} lines with {voice.get('engine', 'kokoro')}")
+        (synth_qwen if voice.get('engine') == 'qwen' else synth_kokoro)(todo, voice)
+    for scene in script['scenes']:
+        for line in scene['lines']:
+            say = qwen_text(line) if voice.get('engine') == 'qwen' else line.get('say', line['sub'])
+            x, _ = sf.read(paths[line['id']], dtype='float32')
             clips[line['id']] = x
             if asr is not None:
                 s = asr.create_stream()

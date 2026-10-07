@@ -7,6 +7,7 @@ import * as O from './overlay.js';
 
 const memo = {};
 export const once = (k, f) => memo[k] || (memo[k] = f());
+export const peek = k => memo[k];
 const _v = new THREE.Vector3();
 export function project(st, x, y, z) { _v.set(x, y, z).project(st.camera); return [(_v.x + 1) / 2 * W, (1 - _v.y) / 2 * H]; }
 export function shot(st, t, keys, ease) { const k = track(t, keys, ease); st.look([k[0], k[1], k[2]], [k[3], k[4], k[5]], k[6]); }
@@ -79,6 +80,69 @@ export function titleLockup(g, t, t0, t1, big, small, o = {}) {
   g.restore();
 }
 
+
+// ---------------------------------------------------------------- 电影感的信息卡
+// 日期栏：左侧一条细竖线 + 小字（版本 / 出处）+ 宋体大日期 + 一句说明
+export function dateline(g, t, t0, t1, o) {
+  const a = env(t, t0, t1, 0.6, 0.5);
+  if (a <= 0) return;
+  const x = o.x ?? 150, y = o.y ?? 470, k = E.outCubic(prog(t, t0, 0.9));
+  g.save();
+  g.globalAlpha = a;
+  // 左侧压暗，复杂画面上也读得清
+  const gr = g.createLinearGradient(0, 0, 980, 0);
+  gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 138, 980, H - 276);
+  g.fillStyle = O.COL.brass; g.fillRect(x - 28, y - 120, 2, 190 * k);
+  O.kicker(g, o.kicker || '', x, y - 92, 1, { align: 'left', size: 22, spacing: 6, color: O.COL.brass });
+  O.filmText(g, t, t0 + 0.1, t1, o.date, x, y + 8, { align: 'left', size: o.size || 104, weight: 600, spacing: 4, spread: 10, fin: 0.8 });
+  if (o.caption) O.filmText(g, t, t0 + 0.35, t1, o.caption, x + 2, y + 62, { align: 'left', size: 30, family: O.FONT.sans, weight: 500, spacing: 2, spread: 4, fin: 0.7, blurIn: 4, rise: 6 });
+  g.restore();
+}
+// 指向画面里某一点的细标注：小圆环 + 斜线 + 横线，线上方是标签
+export function pin(g, t, t0, t1, ax, ay, label, sub, o = {}) {
+  const a = env(t, t0, t1, 0.4, 0.4);
+  if (a <= 0) return;
+  const k = E.inOutCubic(prog(t, t0, 0.7));
+  const dx = o.dx ?? 140, dy = o.dy ?? -120, len = o.len ?? 220, dir = dx >= 0 ? 1 : -1;
+  g.save();
+  g.globalAlpha = a;
+  g.strokeStyle = O.COL.bone; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(ax, ay, 6, 0, Math.PI * 2); g.stroke();
+  const k1 = clamp(k * 2), k2 = clamp(k * 2 - 1);
+  g.beginPath(); g.moveTo(ax + dx * 0.05, ay + dy * 0.05); g.lineTo(ax + dx * k1, ay + dy * k1);
+  if (k2 > 0) g.lineTo(ax + dx + dir * len * k2, ay + dy);
+  g.stroke();
+  const lx = dir > 0 ? ax + dx + 4 : ax + dx - len - 4;
+  O.filmText(g, t, t0 + 0.45, t1, label, lx, ay + dy - 14, { align: 'left', size: o.size || 38, weight: 600, spacing: 3, spread: 6, fin: 0.6, blurIn: 5, rise: 6 });
+  if (sub) O.kicker(g, sub, lx, ay + dy + 30, prog(t, t0 + 0.7, 0.5) * (1 - prog(t, t1 - 0.4, 0.4)), { align: 'left', size: 18, spacing: 5 });
+  g.restore();
+}
+
+// 引文卡：深色半透明底 + 细边 + 左侧强调色竖条；上面一行小字标签，下面宋体正文（按宽度自动换行）
+export function quoteCard(g, t, t0, t1, x, y, w, label, text, o = {}) {
+  const a = env(t, t0, t1, 0.5, 0.4);
+  if (a <= 0) return;
+  const k = E.outCubic(prog(t, t0, 0.7));
+  const size = o.size || 44, lh = size * 1.45;
+  O.setFont(g, size, O.FONT.serif, 600);
+  const rows = [];
+  let cur = '';
+  for (const ch of [...text]) {
+    if (cur && g.measureText(cur + ch).width > w - 90 && !'，。、？！）”'.includes(ch)) { rows.push(cur); cur = ch; } else cur += ch;
+  }
+  if (cur) rows.push(cur);
+  const h = 84 + rows.length * lh;
+  g.save();
+  g.globalAlpha = a; g.translate(0, (1 - k) * 18);
+  g.fillStyle = 'rgba(10,12,16,0.76)'; g.fillRect(x, y, w, h);
+  g.strokeStyle = 'rgba(239,234,224,0.18)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  g.fillStyle = o.accent || O.COL.brass; g.fillRect(x, y, 3, h);
+  O.kicker(g, label, x + 44, y + 46, 1, { align: 'left', size: 20, spacing: 5, color: o.accent || O.COL.brass });
+  rows.forEach((r, i) => O.txt(g, r, x + 44, y + 64 + (i + 0.78) * lh, { size, family: O.FONT.serif, weight: 600, color: O.COL.bone, shadow: false }));
+  if (o.note) O.kicker(g, o.note, x + w, y + h + 40, 1, { align: 'right', size: 20, spacing: 2, family: O.FONT.sans });
+  g.restore();
+}
 
 // 横向切片错位（故障感）
 export function glitch(g, t) {

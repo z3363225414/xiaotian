@@ -2,14 +2,17 @@
 import { W, H, clamp, lerp, prog, E, env, hash, rng } from './util.js';
 import { spriteCanvas, tileCanvas } from './textures.js';
 
-export const FONT = { title: 'Smiley', sans: 'NotoSC', pixel: 'FP' };
+// 标题用宋体（思源宋体），正文用黑体（思源黑体），游戏界面用像素体
+export const FONT = { title: 'NotoSerif', serif: 'NotoSerif', sans: 'NotoSC', pixel: 'FP' };
 export const COL = {
   ink: '#0d0f14', paper: '#f6f1e6', gold: '#ffd24d', goldDeep: '#d99a1e', red: '#ef4b4b', blue: '#4b8df8',
   green: '#3fd28a', purple: '#a98bff', cyan: '#5fe8de', mute: '#aab1c3', white: '#ffffff',
+  // 电影感配色：暖白正文、低饱和的旧金色强调
+  bone: '#efeae0', dim: 'rgba(239,234,224,0.62)', brass: '#cfae74',
 };
 
 export function setFont(g, size, family = FONT.sans, weight = 700) {
-  g.font = `${family === FONT.title ? '' : weight + ' '}${size}px ${family}`;
+  g.font = `${family === FONT.pixel ? '' : weight + ' '}${size}px ${family}`;
 }
 export function measure(g, str, size, family = FONT.sans, weight = 700) { setFont(g, size, family, weight); return g.measureText(str).width; }
 
@@ -21,6 +24,7 @@ export function txt(g, str, x, y, o = {}) {
   g.textAlign = o.align || 'left';
   g.textBaseline = o.baseline || 'alphabetic';
   if (o.spacing) g.letterSpacing = o.spacing + 'px';
+  if (o.blur > 0.05) g.filter = `blur(${o.blur.toFixed(2)}px)`;
   g.globalAlpha *= o.alpha ?? 1;
   if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = o.glowBlur || 24; }
   else if (o.shadow !== false) { g.shadowColor = o.shadowColor || 'rgba(0,0,0,0.45)'; g.shadowBlur = o.shadowBlur ?? 12; g.shadowOffsetY = o.shadowY ?? 3; }
@@ -206,12 +210,56 @@ export function punch(g, t, t0, t1, str, o = {}) {
 
 export const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+// ---------------------------------------------------------------- 电影感排版
+// 标题字：从模糊、字距松散慢慢收拢到清晰（不弹、不晃）
+export function filmText(g, t, t0, t1, str, x, y, o = {}) {
+  const fin = o.fin ?? 0.9, fout = o.fout ?? 0.5;
+  const a = env(t, t0, t1, fin, fout);
+  if (a <= 0) return;
+  const k = E.outCubic(prog(t, t0, fin * 1.5));
+  const sp = (o.spacing ?? 4) + (1 - k) * (o.spread ?? 16);
+  const align = o.align || 'center';
+  txt(g, str, x + (align === 'center' ? sp / 2 : 0), y + (1 - k) * (o.rise ?? 12), {
+    size: o.size || 120, family: o.family || FONT.serif, weight: o.weight || 900, align, spacing: sp,
+    color: o.color || COL.bone, alpha: a * (o.alpha ?? 1), blur: (1 - k) * (o.blurIn ?? 10),
+    glow: o.glow, glowBlur: o.glowBlur, shadowColor: 'rgba(0,0,0,0.55)', shadowBlur: 28, shadowY: 0,
+  });
+}
+// 字后面压一团柔和的暗影，复杂画面上也读得清
+export function scrim(g, x, y, rx, ry, a) {
+  if (a <= 0) return;
+  g.save();
+  g.translate(x, y); g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  gr.addColorStop(0, `rgba(0,0,0,${0.5 * a})`); gr.addColorStop(0.6, `rgba(0,0,0,${0.28 * a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2);
+  g.restore();
+}
+// 小号字距拉开的英文/提示字
+export function kicker(g, str, x, y, a, o = {}) {
+  if (a <= 0) return;
+  const sp = o.spacing ?? 10;
+  txt(g, str, x + ((o.align || 'center') === 'center' ? sp / 2 : 0), y, { size: o.size || 22, family: o.family || FONT.sans, weight: o.weight || 500, spacing: sp, align: o.align || 'center', color: o.color || COL.dim, alpha: a, shadow: false });
+}
+// 细线：从中间向两边画开
+export function rule(g, x, y, w, k, a = 1, color = COL.dim) {
+  if (k <= 0 || a <= 0) return;
+  g.save(); g.globalAlpha *= a; g.fillStyle = color; g.fillRect(x - w / 2 * k, y, w * k, 1.5); g.restore();
+}
+// 宽银幕上黑边里的小字（左：栏目，右：提示）
+export function barLabels(g, bar, a, left, right) {
+  if (a <= 0 || bar < 60) return;
+  const y = bar / 2 + 8;
+  if (left) txt(g, left, 64, y, { size: 21, weight: 500, color: COL.dim, spacing: 4, shadow: false, alpha: a });
+  if (right) txt(g, right, W - 64, y, { size: 21, weight: 500, color: COL.dim, spacing: 4, shadow: false, align: 'right', alpha: a });
+}
+
 // ---------------------------------------------------------------- 字幕
 const SUB = { size: 46, max: 1560 };
-export function wrapSub(g, str) {
-  if (measure(g, str, SUB.size) <= SUB.max) return [str];
+export function wrapSub(g, str, size = SUB.size, max = SUB.max) {
+  if (measure(g, str, size, FONT.sans, 500) <= max) return [str];
   const chars = [...str], n = chars.length, mid = n / 2;
-  const fits = i => measure(g, chars.slice(0, i).join('').trim(), SUB.size) <= SUB.max && measure(g, chars.slice(i).join('').trim(), SUB.size) <= SUB.max && Math.min(i, n - i) >= n * 0.3;
+  const fits = i => measure(g, chars.slice(0, i).join('').trim(), size, FONT.sans, 500) <= max && measure(g, chars.slice(i).join('').trim(), size, FONT.sans, 500) <= max && Math.min(i, n - i) >= n * 0.3;
   const P = '，。；：、！？）”';
   const kinds = [
     i => P.includes(chars[i - 1]) && !P.includes(chars[i]),
@@ -225,7 +273,15 @@ export function wrapSub(g, str) {
   }
   return [chars.slice(0, Math.ceil(mid)).join(''), chars.slice(Math.ceil(mid)).join('')];
 }
-export function subtitle(g, str, alpha, lift = 0) {
+// bar：下黑边高度。有黑边时字幕放进黑边里（干净、不挡画面）；没有时压在画面底部
+export function subtitle(g, str, alpha, lift = 0, bar = 0) {
+  if (bar >= 100) {
+    let size = 40, rows = wrapSub(g, str, size, 1720);
+    if (rows.length > 1) { size = 34; rows = wrapSub(g, str, size, 1720); }
+    const lh = size * 1.32, base = H - bar / 2 + size * 0.36 - (rows.length - 1) * lh / 2;
+    rows.forEach((r, i) => txt(g, r, W / 2 + 0.5, base + i * lh, { size, weight: 500, color: COL.bone, align: 'center', spacing: 1, alpha, shadow: false }));
+    return;
+  }
   const rows = wrapSub(g, str);
   const lh = 64, base = H - 64 - lift - (rows.length - 1) * lh;
   g.save();

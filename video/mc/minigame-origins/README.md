@@ -104,7 +104,7 @@ cd ep01-bedwars && python3 -m http.server 8000
 |------|------|
 | `src/textures.js` | 方块纹理图集、人物皮肤、像素物品 |
 | `src/voxel.js` | 体素网格（面剔除 + AO）、物品模型 |
-| `src/entities.js` | 人物、村民商人、床、粒子、方块文字、人群 |
+| `src/entities.js` | 人物（经典皮肤 + 队伍皮革护甲）、村民、床、粒子、浮尘、人群 |
 | `src/world.js` | 渲染器、光照预设、天空、云、岛屿生成 |
 | `src/overlay.js` | 字卡、标注、盖章、字幕、调色 |
 
@@ -112,5 +112,6 @@ cd ep01-bedwars && python3 -m http.server 8000
 
 - 画面、BGM、音效均为原创代码生成；Minecraft、Hypixel 等名称仅作历史叙述引用，本项目与 Mojang、Microsoft、Hypixel、网易无关联。
 - [Three.js](https://threejs.org/)：MIT 许可，见 `ep01-bedwars/vendor/three/LICENSE`。
-- 字体均为 SIL Open Font License 1.1，许可证在 `ep01-bedwars/assets/fonts/`：Fusion Pixel Font、Noto Sans SC（均为裁剪子集）；得意黑 Smiley Sans 含保留字体名，原样分发、未做修改。
-- 配音模型 Kokoro-82M 采用 Apache-2.0 许可，模型文件不随仓库分发。
+- 字体均为 SIL Open Font License 1.1，许可证在 `ep01-bedwars/assets/fonts/`：Fusion Pixel Font、Noto Sans SC、Noto Serif SC（均为裁剪子集）。
+- 配音模型 Qwen3-TTS（Qwen3-TTS-12Hz-1.7B-CustomVoice，自带音色，未克隆任何真人声音）与 Kokoro-82M 均为 Apache-2.0 许可，模型文件不随仓库分发。
+- 人物是照着原版“史蒂夫 / 亚历克斯”配色和五官布局自己画的像素皮肤，村民同理；不含任何游戏原始素材文件。

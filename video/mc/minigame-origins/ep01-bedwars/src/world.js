@@ -29,13 +29,30 @@ export const PRESETS = {
   studio: { top: '#0d1020', horizon: '#232a46', bottom: '#07080f', sun: [0.4, 0.8, 0.5], sunColor: '#ffffff', sunI: 2.2, hemiSky: '#9fb4ff', hemiGround: '#1a1a24', hemiI: 0.9, fogNear: 50, fogFar: 240, stars: 0.5, glow: 0, exposure: 1.0, disc: 0 },
   mint: { top: '#0f3a3a', horizon: '#5aa49a', bottom: '#0b2224', sun: [0.5, 0.7, 0.4], sunColor: '#fff2d6', sunI: 2.2, hemiSky: '#c8f0e8', hemiGround: '#1a2a28', hemiI: 1.0, fogNear: 50, fogFar: 230, stars: 0, glow: 0.3, exposure: 1.0, disc: 0 },
   violet: { top: '#120c2c', horizon: '#6a4aa0', bottom: '#0b0818', sun: [0.4, 0.6, 0.6], sunColor: '#e6d6ff', sunI: 2.0, hemiSky: '#b8a0ff', hemiGround: '#1a1028', hemiI: 0.9, fogNear: 45, fogFar: 220, stars: 0.7, glow: 0.4, exposure: 1.05, disc: 0 },
+  // 电影感：深夜。月光从画面深处打过来（逆光），镜头这一侧补一点冷色的天光，青灰色的雾把远处吃掉，暖光来自灯笼
+  cine_night: { top: '#050a14', horizon: '#22313d', bottom: '#05070b', sun: [-0.3, 0.55, -0.78], sunColor: '#a8c2dc', sunI: 1.3, hemiSky: '#6a84a0', hemiGround: '#14161a', hemiI: 0.85, fogNear: 14, fogFar: 95, stars: 0.75, glow: 0.35, exposure: 1.45, disc: 0, fill: [0.2, 0.5, 1], fillColor: '#6f88a8', fillI: 0.45 },
+  // 电影感：黄昏逆光。太阳压在画面深处的地平线上，影子朝镜头拉长；镜头一侧补蓝紫色的天光，人物不至于全黑
+  // 电影感：月夜。方形的月亮挂在画面里，岛是逆光剪影
+  cine_moon: { top: '#050913', horizon: '#1f2d3e', bottom: '#05070b', sun: [-0.5, 0.16, -0.866], sunColor: '#c9d8f2', sunI: 1.25, hemiSky: '#6a84a0', hemiGround: '#14161a', hemiI: 0.8, fogNear: 16, fogFar: 110, stars: 0.85, glow: 0.4, exposure: 1.3, disc: 1, square: true, fill: [0.3, 0.5, 1], fillColor: '#6f88a8', fillI: 0.4 },
+  // 电影感：屋里的夜（天光几乎照不进来，主要靠窗口的月光和桌上的灯）
+  cine_room: { top: '#050a14', horizon: '#22313d', bottom: '#05070b', sun: [-0.25, 0.5, -0.83], sunColor: '#9fbad8', sunI: 2.2, hemiSky: '#56708c', hemiGround: '#14120f', hemiI: 0.28, fogNear: 30, fogFar: 140, stars: 0.75, glow: 0.35, exposure: 1.5, disc: 0, fill: [0.3, 0.5, 1], fillColor: '#6f88a8', fillI: 0.12 },
+  // 电影感：日出（低低的暖光从窗口斜射进来）
+  cine_dawn: { top: '#2a4a78', horizon: '#f0a070', bottom: '#2a2430', sun: [-0.2, 0.14, -0.97], sunColor: '#ffb478', sunI: 3.0, hemiSky: '#a8b8d8', hemiGround: '#3a2e26', hemiI: 0.42, fogNear: 30, fogFar: 160, stars: 0, glow: 1.2, exposure: 1.2, disc: 1, fill: [0.3, 0.5, 1], fillColor: '#b8c0d8', fillI: 0.2 },
+  // 电影感：黄昏侧光（太阳在画面右侧低处，两座对峙的岛一边亮一边暗）
+  cine_side: { top: '#121a30', horizon: '#c98a5e', bottom: '#1a1420', sun: [1, 0.14, -0.3], sunColor: '#ffb070', sunI: 2.4, hemiSky: '#7c8aae', hemiGround: '#251a18', hemiI: 0.95, fogNear: 30, fogFar: 170, stars: 0.1, glow: 1.0, exposure: 1.1, disc: 1, fill: [-0.6, 0.4, 1], fillColor: '#8e9ac4', fillI: 0.55 },
+  // 电影感：末地一样的紫色夜（EggWars 的龙蛋）
+  cine_end: { top: '#06030d', horizon: '#2b2042', bottom: '#05030a', sun: [-0.3, 0.5, -0.8], sunColor: '#c8b4ff', sunI: 1.4, hemiSky: '#7a6aa8', hemiGround: '#141018', hemiI: 0.8, fogNear: 18, fogFar: 110, stars: 0.9, glow: 0.4, exposure: 1.35, disc: 0, fill: [0.3, 0.5, 1], fillColor: '#7a6aa8', fillI: 0.45 },
+  // 电影感：金色的下午（Hypixel 段，故事走向“全世界”，画面第一次亮起来）
+  cine_gold: { top: '#2d4f7c', horizon: '#e8b47e', bottom: '#3a3040', sun: [0.6, 0.35, -0.7], sunColor: '#ffd09a', sunI: 2.6, hemiSky: '#b8c8e0', hemiGround: '#3a3026', hemiI: 1.0, fogNear: 45, fogFar: 230, stars: 0, glow: 0.8, exposure: 1.08, disc: 1, fill: [-0.4, 0.5, 1], fillColor: '#b0bcd8', fillI: 0.45 },
+  cine_dusk: { top: '#0f1830', horizon: '#d8814c', bottom: '#191321', sun: [-0.1, 0.09, -1], sunColor: '#ffab68', sunI: 2.6, hemiSky: '#8090b4', hemiGround: '#2a1d1a', hemiI: 1.0, fogNear: 30, fogFar: 170, stars: 0, glow: 1.4, exposure: 1.12, disc: 1, fill: [0.35, 0.45, 1], fillColor: '#9aa6d0', fillI: 0.7 },
 };
 export function mixPreset(a, b, k) {
   const A = typeof a === 'string' ? PRESETS[a] : a, B = typeof b === 'string' ? PRESETS[b] : b;
   const out = {};
   for (const key of Object.keys(A)) {
     const va = A[key], vb = B[key];
-    if (typeof va === 'number') out[key] = lerp(va, vb, k);
+    if (vb === undefined) out[key] = va;
+    else if (typeof va === 'number') out[key] = lerp(va, vb, k);
     else if (Array.isArray(va)) out[key] = va.map((v, i) => lerp(v, vb[i], k));
     else out[key] = '#' + C(va).lerp(C(vb), k).getHexString();
   }
@@ -45,15 +62,21 @@ export function mixPreset(a, b, k) {
 // ---------------------------------------------------------------- 天空
 const SKY_VS = `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const SKY_FS = `
-uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 sunColor; uniform float glow; uniform float disc;
+uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 sunColor; uniform float glow; uniform float disc; uniform float square;
 varying vec3 vDir;
 void main(){
   vec3 d = normalize(vDir);
   float h = d.y;
   vec3 col = h > 0.0 ? mix(horizon, top, pow(clamp(h,0.0,1.0), 0.42)) : mix(horizon, bottom, pow(clamp(-h,0.0,1.0), 0.3));
-  float s = max(dot(d, normalize(sunDir)), 0.0);
+  vec3 sd = normalize(sunDir);
+  float s = max(dot(d, sd), 0.0);
   col += sunColor * (glow * (pow(s, 6.0) * 0.35 + pow(s, 48.0) * 0.6));
-  col += sunColor * disc * smoothstep(0.9975, 0.9988, s) * 4.0;
+  if (square > 0.5) {
+    // 方形的日 / 月（原版就是方的）
+    vec3 t1 = normalize(cross(sd, vec3(0.0, 1.0, 0.0))), t2 = cross(t1, sd);
+    float m = max(abs(dot(d, t1)), abs(dot(d, t2)));
+    col += sunColor * disc * (1.0 - smoothstep(0.036, 0.038, m)) * step(0.0, dot(d, sd)) * 3.0;
+  } else col += sunColor * disc * smoothstep(0.9975, 0.9988, s) * 4.0;
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -88,12 +111,41 @@ function makeClouds(seed = 1, y = 46, span = 220, cell = 9) {
   return mesh;
 }
 
+// 云海：浮岛下面几层缓慢漂移的雾（无缝平铺的柔边噪声贴图）
+let _mistTex = null;
+function mistTexture() {
+  if (_mistTex) return _mistTex;
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), r = rng(808);
+  for (let i = 0; i < 150; i++) {
+    const x = r() * N, y = r() * N, rad = 14 + r() * 50, a = 0.05 + r() * 0.12;
+    for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) {
+      const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad);
+      gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(x + dx - rad, y + dy - rad, rad * 2, rad * 2);
+    }
+  }
+  _mistTex = new THREE.CanvasTexture(c);
+  _mistTex.wrapS = _mistTex.wrapT = THREE.RepeatWrapping; _mistTex.colorSpace = THREE.SRGBColorSpace;
+  return _mistTex;
+}
+export function mistLayer(o = {}) {
+  const tex = mistTexture().clone(); tex.needsUpdate = true;
+  tex.repeat.set(o.repeat || 5, o.repeat || 5);
+  const size = o.size || 520;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, color: o.color || '#ffffff', transparent: true, opacity: o.opacity ?? 0.8, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(o.x || 0, o.y ?? -10, o.z || 0);
+  m.renderOrder = 1;
+  const sp = o.speed ?? 0.003;
+  return { mesh: m, update(t) { tex.offset.set(t * sp, t * sp * 0.6); } };
+}
+
 // ---------------------------------------------------------------- 舞台
 export class Stage {
   constructor(o = {}) {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(o.fov || 36, W / H, 0.1, 900);
-    this.skyU = { top: { value: C('#000') }, horizon: { value: C('#000') }, bottom: { value: C('#000') }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunColor: { value: C('#fff') }, glow: { value: 0 }, disc: { value: 1 } };
+    this.skyU = { top: { value: C('#000') }, horizon: { value: C('#000') }, bottom: { value: C('#000') }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunColor: { value: C('#fff') }, glow: { value: 0 }, disc: { value: 1 }, square: { value: 0 } };
     const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ uniforms: this.skyU, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, fog: false }));
     sky.renderOrder = -2; sky.frustumCulled = false;
     this.sky = sky; this.scene.add(sky);
@@ -104,6 +156,8 @@ export class Stage {
     this.sun.shadow.mapSize.set(o.shadowSize || 2048, o.shadowSize || 2048);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 3;
     this.scene.add(this.sun); this.scene.add(this.sun.target);
+    // 补光：不投影，从镜头这一侧打过来（逆光场景里让人物不至于一片黑）
+    this.fill = new THREE.DirectionalLight(0xffffff, 0); this.scene.add(this.fill); this.scene.add(this.fill.target);
     this.scene.fog = new THREE.Fog(0x000000, 50, 250);
     this.focus = new THREE.Vector3(...(o.focus || [0, 0, 0]));
     this.shadowSpan = o.shadowSpan || 30;
@@ -116,6 +170,9 @@ export class Stage {
     this.skyU.top.value.set(P.top); this.skyU.horizon.value.set(P.horizon); this.skyU.bottom.value.set(P.bottom);
     const sd = new THREE.Vector3(...P.sun).normalize();
     this.skyU.sunDir.value.copy(sd); this.skyU.sunColor.value.set(P.sunColor); this.skyU.glow.value = P.glow; this.skyU.disc.value = P.disc;
+    this.skyU.square.value = P.square ? 1 : 0;
+    this.fill.intensity = P.fillI || 0;
+    if (P.fill) { this.fill.color.set(P.fillColor || '#ffffff'); this.fill.position.copy(this.focus).addScaledVector(new THREE.Vector3(...P.fill).normalize(), 60); this.fill.target.position.copy(this.focus); }
     this.hemi.color.set(P.hemiSky); this.hemi.groundColor.set(P.hemiGround); this.hemi.intensity = P.hemiI;
     this.sun.color.set(P.sunColor); this.sun.intensity = P.sunI;
     this.scene.fog.color.set(P.horizon); this.scene.fog.near = P.fogNear; this.scene.fog.far = P.fogFar;

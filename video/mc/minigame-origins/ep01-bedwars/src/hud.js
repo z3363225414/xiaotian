@@ -125,15 +125,15 @@ export function scoreboard(g, title, teams, stats = [], o = {}) {
 // ---------------------------------------------------------------- 聊天栏（左下）
 // msgs: [{ t, parts: [['文字','#色'], ...] }]，新消息从下往上顶
 export function chat(g, t, msgs, o = {}) {
-  const lh = 32, x0 = 12, base = o.bottom ?? 770;
+  const size = o.size || 24, lh = Math.round(size * 1.33), x0 = o.x ?? 12, base = o.bottom ?? 770;
   const shown = msgs.filter(m => t >= m.t && t < m.t + (m.life ?? 6));
   g.save();
   shown.slice().reverse().forEach((m, i) => {
     const a = Math.min(prog(t, m.t, 0.15), 1 - prog(t, m.t + (m.life ?? 6) - 0.6, 0.6));
     const y = base - i * lh;
-    g.globalAlpha = a;
-    g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x0, y - lh + 4, 760, lh);
-    mcText(g, m.parts, x0 + 8, y - 4);
+    g.globalAlpha = a * (o.alpha ?? 1);
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x0, y - lh + 4, o.width || 760, lh);
+    mcText(g, m.parts, x0 + 8, y - Math.round(size / 6), { size });
   });
   g.restore();
 }
@@ -174,6 +174,30 @@ function dirtBackdrop(g) {
   for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) g.drawImage(tile, x, y, s, s);
   g.fillStyle = 'rgba(0,0,0,0.72)'; g.fillRect(0, 0, W, H);
   g.restore();
+}
+
+// 多人游戏的服务器列表（示意）：entries = [{ icon, name, motd: [[文字, 色], ...], players, t }]
+// 服务器名做了模糊处理（不指向任何具体的服务器），只看清 MOTD 里的玩法名
+export function serverList(g, t, entries, o = {}) {
+  dirtBackdrop(g);
+  const w = P(305), h = P(36), x0 = Math.round((W - w) / 2), y0 = o.y ?? 210;
+  mcText(g, '多人游戏', W / 2, y0 - 26, { size: 36, align: 'center' });
+  entries.forEach((e, i) => {
+    const a = prog(t, e.t, 0.35);
+    if (a <= 0) return;
+    const y = y0 + i * (h + P(4));
+    g.save();
+    g.globalAlpha *= a;
+    if (e.hot) { g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3; g.strokeRect(x0 - 3, y - 3, w + 6, h + 6); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x0 - 2, y - 2, w + 4, h + 4); }
+    pixelIcon(g, e.icon, x0 + P(16), y + P(16), P(32));
+    g.save(); g.filter = 'blur(7px)'; mcText(g, e.name, x0 + P(35), y + P(10), { size: 24, color: '#ffffff' }); g.restore();
+    mcText(g, e.motd, x0 + P(35), y + P(21), { size: 24 });
+    if (e.motd2) mcText(g, e.motd2, x0 + P(35), y + P(31), { size: 24 });
+    mcText(g, e.players, x0 + w - P(14), y + P(10), { size: 24, color: '#aaaaaa', align: 'right' });
+    // 信号格
+    for (let b = 0; b < 5; b++) { g.fillStyle = '#55ff55'; g.fillRect(x0 + w - P(10) + b * P(2), y + P(9) - (b + 1) * P(1.4), P(1.2), (b + 1) * P(1.4)); }
+    g.restore();
+  });
 }
 
 // 断线界面：“连接已断开”

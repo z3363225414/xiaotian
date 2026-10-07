@@ -4,12 +4,12 @@
 用法：
   python tools/subset_font.py ep01-bedwars \
       --pixel  path/to/fusion-pixel-12px-proportional-zh_hans.ttf \
-      --noto   path/to/dir-with-NotoSansSC-{Medium,Bold,Black}.otf
+      --noto   path/to/dir-with-NotoSansSC-{Medium,Bold,Black}.otf \
+      --serif  path/to/dir-with-NotoSerifSC-{SemiBold,Black}.otf
 
 字体（均为 SIL OFL 1.1）：
   Fusion Pixel Font  https://github.com/TakWolf/fusion-pixel-font
-  Noto Sans SC       https://github.com/notofonts/noto-cjk
-得意黑（Smiley Sans）含保留字体名，按原样随仓库分发，不做裁剪。
+  Noto Sans SC / Noto Serif SC  https://github.com/notofonts/noto-cjk
 """
 import argparse
 import glob
@@ -51,6 +51,7 @@ def main():
     ap.add_argument('episode')
     ap.add_argument('--pixel')
     ap.add_argument('--noto')
+    ap.add_argument('--serif')
     a = ap.parse_args()
     epdir = os.path.join(ROOT, a.episode)
     fonts = os.path.join(epdir, 'assets', 'fonts')
@@ -61,6 +62,9 @@ def main():
     if a.noto:
         for weight, name in [(500, 'Medium'), (700, 'Bold'), (900, 'Black')]:
             make_subset(os.path.join(a.noto, f'NotoSansSC-{name}.otf'), os.path.join(fonts, f'NotoSansSC-{weight}.woff2'), text)
+    if a.serif:
+        for weight, name in [(600, 'SemiBold'), (900, 'Black')]:
+            make_subset(os.path.join(a.serif, f'NotoSerifSC-{name}.otf'), os.path.join(fonts, f'NotoSerifSC-{weight}.woff2'), text)
 
 
 if __name__ == '__main__':

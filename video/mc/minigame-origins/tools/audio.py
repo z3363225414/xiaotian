@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""合成原创芯片风 BGM 与音效，并和旁白混成成片音轨。
+"""合成原创配乐与音效，并和旁白混成成片音轨。
 
 用法：python tools/audio.py ep01-bedwars
 输入：data/narration.wav、data/timeline.json、data/cues.json（render.mjs cues 导出）
 输出：data/mix.wav、assets/audio/mix.m4a（EBU R128 响度标准化到 -15 LUFS，用于成片）、mix.mp3（网页预览）
 
-所有声音都由代码合成（方波/三角波/噪声），不含任何采样素材。
+所有声音都由代码合成（正弦/锯齿/噪声 + 简易混响），不含任何采样素材。
+配乐分两套：CINE 里的场景用电影感配乐（钢琴、铺底、低频冲击，由场景 cues 里的 score 提示点驱动），
+其余场景用芯片风 BGM。
 """
 import json
 import os
@@ -14,7 +16,7 @@ import sys
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, lfilter, oaconvolve, sosfilt
 
 SR = 48000
 BPM = 112
@@ -128,7 +130,10 @@ STYLE = {
     'china': ('calm', 'light', 8), 'peak': ('epic', 'full', 16), 'ending': ('calm', 'none', 8),
 }
 # 场景的 cues 里可以放 music_off / music_on：那段时间音乐静音（比如断线那一下）
-MUSIC_CTRL = ('music_off', 'music_on')
+# score / tapestop 是电影配乐的提示点，也不当音效播放
+MUSIC_CTRL = ('music_off', 'music_on', 'score', 'tapestop')
+# 用电影感配乐的场景
+CINE = {'cold', 'title', 'bed', 'rush', 'europe', 'germany', 'eggwars', 'yc', 'hypixel', 'china', 'peak', 'ending'}
 
 
 def scene_at(tl, t):
@@ -148,6 +153,9 @@ def bgm(tl, n):
         if tb + BAR < music_start:
             continue
         sid = scene_at(tl, tb + 0.05)
+        if sid in CINE or scene_at(tl, tb + BAR - 0.05) in CINE:
+            last_scene = None
+            continue
         prog, drums, arp_div = STYLE[sid]
         chord = PROG[prog][k % 4]
         root, tones = CH[chord]
@@ -211,10 +219,279 @@ def bgm(tl, n):
                 add(buf, tt + BEAT / 2, DRUM['hat'], 0.08)
     # 片尾：最后一个和弦拉长收住
     tend = tl['duration'] - 2.4
-    for m in [45, 57, 60, 64, 69]:
-        d = 2.4
-        x = (wave('square', hz(m), int(d * SR), 0.25) * 0.4 + wave('tri', hz(m), int(d * SR))) * env(int(d * SR), 0.01, 0.4, 0.5, 1.5)
-        add(buf, tend, lp(x, 3000), 0.05)
+    if scene_at(tl, tend) not in CINE:
+        for m in [45, 57, 60, 64, 69]:
+            d = 2.4
+            x = (wave('square', hz(m), int(d * SR), 0.25) * 0.4 + wave('tri', hz(m), int(d * SR))) * env(int(d * SR), 0.01, 0.4, 0.5, 1.5)
+            add(buf, tend, lp(x, 3000), 0.05)
+    return buf
+
+
+# ---------------------------------------------------------------- 电影感配乐
+def fade(n, a, r):
+    e = np.ones(n)
+    na, nr = min(n, int(a * SR)), min(n, int(r * SR))
+    if na:
+        e[:na] = np.linspace(0, 1, na) ** 2
+    if nr:
+        e[n - nr:] *= np.linspace(1, 0, nr) ** 2
+    return e
+
+
+def reverb(x, rt=2.8, wet=0.32, seed=3, pre=0.015):
+    """简易混响：左右声道各一条指数衰减的噪声做脉冲响应，分块 FFT 卷积。x: (2, n)"""
+    r = np.random.default_rng(seed)
+    n_ir = int(rt * SR)
+    t = tvec(n_ir)
+    out = np.empty_like(x)
+    for ch in range(2):
+        ir = lp(r.uniform(-1, 1, n_ir), 5200) * np.exp(-6.9 * t / rt)
+        ir[:int(pre * SR)] = 0
+        ir /= np.sqrt(np.sum(ir ** 2))
+        out[ch] = oaconvolve(x[ch], ir)[:x.shape[1]]
+    return x * (1 - wet) + out * wet
+
+
+def piano(m, dur=3.0, vel=0.6):
+    """加法合成的钢琴音：带一点非谐性的泛音、高次泛音衰减更快、两根弦轻微失谐、琴槌噪声。"""
+    f0, n = hz(m), int(dur * SR)
+    t = tvec(n)
+    x = np.zeros(n)
+    for k in range(1, 12):
+        fk = k * f0 * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 11000:
+            break
+        x += (1 / k ** 1.3) * np.sin(2 * np.pi * fk * t + k) * np.exp(-t * (0.9 + 0.75 * k * (f0 / 440) ** 0.5))
+    x *= 1 + 0.12 * np.sin(2 * np.pi * 0.8 * t)
+    nh = int(0.02 * SR)
+    x[:nh] += bp(noise(nh), 700, 3500) * np.exp(-tvec(nh) * 220) * 0.2
+    return x * fade(n, 0.003, 0.15) * vel * 0.32
+
+
+def pad(ms, dur, cutoff=1000, attack=1.5, release=1.5, detune=0.006):
+    """铺底：每个音三根轻微失谐的锯齿波，低通后慢慢起、慢慢收。"""
+    n = int(dur * SR)
+    x = np.zeros(n)
+    for m in ms:
+        for d in (-detune, 0, detune):
+            x += wave('saw', hz(m) * (1 + d), n)
+    return lp(x, cutoff, 2) / (len(ms) * 3) * fade(n, attack, release)
+
+
+def pluck(m, dur, cutoff=900):
+    n = int(dur * SR)
+    x = wave('saw', hz(m), n) + 0.5 * wave('saw', hz(m) * 1.003, n)
+    return lp(x, cutoff, 2) * env(n, 0.003, 0.12, 0.25, 0.03)
+
+
+def drone(m, dur, attack=1.5, release=1.0):
+    n = int(dur * SR)
+    return (np.sin(2 * np.pi * hz(m) * tvec(n)) * 0.6 + lp(wave('saw', hz(m + 12), n), 260) * 0.4) * fade(n, attack, release)
+
+
+def wind(dur):
+    n = int(dur * SR)
+    t = tvec(n)
+    mod = 0.55 + 0.45 * np.sin(2 * np.pi * 0.09 * t + 1.3) * np.sin(2 * np.pi * 0.23 * t)
+    return lp(noise(n), 420, 2) * mod * fade(n, 1.0, 0.3) * 0.5
+
+
+def shimmer(dur):
+    n = int(dur * SR)
+    t = tvec(n)
+    x = sum(np.sin(2 * np.pi * hz(m) * t) * (0.6 + 0.4 * np.sin(2 * np.pi * (0.3 + 0.07 * i) * t + i)) for i, m in enumerate([81, 88, 93]))
+    return x / 3 * fade(n, 0.8, 1.5)
+
+
+def tape_stop(buf, t0, dur):
+    """磁带停转：这段音频越放越慢，音高一路往下掉。"""
+    a, n = int(t0 * SR), int(dur * SR)
+    tau = np.arange(n) / SR
+    pos = a + (tau - tau ** 2 / (2 * dur)) * SR
+    for ch in range(buf.shape[0]):
+        buf[ch, a:a + n] = np.interp(pos, np.arange(buf.shape[1]), buf[ch]) * np.linspace(1, 0.3, n)
+
+
+def cue_t(cues, sfx, name=None):
+    for c in cues:
+        if c['sfx'] == sfx and (name is None or c.get('name') == name):
+            return c['t']
+    return None
+
+
+# 每种情绪一个函数：在 buf 的 t0 处写入一段 d 秒的音乐（尾音可以拖过 d）
+def m_lobby(buf, t0, d):
+    # 深夜的广场：低音持续音、A 小调铺底、稀疏下行的钢琴、风声
+    add(buf, t0, drone(33, d, 2.0, 0.3), 0.45)
+    add(buf, t0, pad([57, 64, 71, 72], d, 900, 2.0, 0.3), 0.5, pan=-0.25)
+    add(buf, t0, pad([45, 52, 60], d, 600, 2.5, 0.3), 0.45, pan=0.25)
+    for m, dt in [(76, 0.7), (72, 1.6), (69, 2.4), (71, 3.3), (64, 4.2)]:
+        add(buf, t0 + dt, piano(m, 3.2, 0.6), 1.0, pan=0.2)
+    add(buf, t0, wind(d), 0.5)
+
+
+def m_run(buf, t0, d):
+    # 冲桥：100 BPM 的八分音符低音脉冲，越来越亮；心跳一样的底鼓；渐强的铺底
+    step, k = 60 / 100 / 2, 0
+    while k * step < d:
+        tt = k * step
+        m = [45, 45, 45, 48, 45, 45, 43, 45][k % 8]
+        add(buf, t0 + tt, pluck(m, step * 0.9, 300 + 1700 * tt / d), 0.32 + 0.3 * tt / d, pan=0.25 if k % 2 else -0.25)
+        if k % 2 == 0:
+            add(buf, t0 + tt, lp(DRUM['kick'], 900), 0.5 + 0.2 * tt / d)
+        k += 1
+    add(buf, t0, pad([57, 60, 64], d, 700, 0.8, 0.1) * np.linspace(0.4, 1.2, int(d * SR)), 0.5)
+
+
+def m_after(buf, t0, d):
+    # 床碎之后：大和弦长长地铺开，高音钢琴一个一个落下来（慢动作 + 定格）
+    d += 0.4
+    add(buf, t0, pad([53, 57, 60, 64, 69], d, 1500, 0.3, 1.2), 0.5)
+    add(buf, t0, drone(29, d, 0.2, 1.2), 0.4)
+    for m, dt in [(81, 0.8), (76, 2.4), (74, 3.5), (69, 4.6)]:
+        if dt < d - 0.5:
+            add(buf, t0 + dt, piano(m, 3.5, 0.5), 1.0, pan=-0.15)
+
+
+def m_title(buf, t0, d):
+    # 片头：钢琴和弦 + 高音微光 + 铺底
+    d += 0.6
+    for i, m in enumerate([45, 52, 57, 60, 64]):
+        add(buf, t0 + 0.03 + i * 0.012, piano(m, 4.5, 0.55), 1.0)
+    add(buf, t0, pad([57, 64, 69, 72, 76], d, 1800, 0.6, 1.0), 0.4)
+    add(buf, t0 + 0.3, shimmer(d - 0.3), 0.18)
+
+
+def arpeggio(buf, t0, d, chords, step=0.5, vel=0.42, bar=8, pan=0.15):
+    """钢琴分解和弦：chords 是 [[音, ...], ...]，每个和弦占 bar 个 step。"""
+    k = 0
+    while k * step < d - 0.2:
+        ch = chords[(k // bar) % len(chords)]
+        m = ch[[0, 2, 1, 3, 2, 1, 3, 2][k % 8] % len(ch)]
+        add(buf, t0 + k * step, piano(m, 2.6, vel * (1.0 if k % 4 == 0 else 0.8)), 1.0, pan=pan if k % 2 else -pan)
+        k += 1
+
+
+def m_bed(buf, t0, d):
+    # 小木屋：C 大调的钢琴分解和弦，温暖的铺底，像在讲一个睡前故事
+    arpeggio(buf, t0, d, [[48, 55, 60, 64], [43, 55, 59, 62], [45, 52, 57, 60], [41, 53, 57, 60]], step=0.42)
+    add(buf, t0, pad([60, 64, 67], d + 0.8, 1100, 1.5, 1.0), 0.32)
+
+
+def m_reveal(buf, t0, d):
+    # 推出屋外、天亮：F → C 的大和弦慢慢展开，高音微光
+    h = d / 2
+    add(buf, t0, pad([53, 57, 60, 65, 69], h + 0.8, 1600, 0.6, 1.0), 0.45)
+    add(buf, t0 + h, pad([48, 55, 60, 64, 67], h + 1.0, 1800, 0.8, 1.2), 0.45)
+    add(buf, t0, drone(36, d + 1.0, 1.0, 1.2), 0.3)
+    for m, dt in [(72, 0.2), (76, 0.9), (79, 1.6), (84, h + 0.2)]:
+        if dt < d:
+            add(buf, t0 + dt, piano(m, 3.0, 0.45), 1.0, pan=0.2)
+    add(buf, t0 + 0.4, shimmer(d), 0.14)
+
+
+def ks(m, dur=2.5, decay=0.996, bright=0.6):
+    """拨弦（Karplus-Strong）：一小段噪声在延迟线里来回衰减，听起来像古筝 / 吉他。"""
+    f, n = hz(m), int(dur * SR)
+    N = max(2, int(round(SR / f)))
+    x = np.zeros(n)
+    x[:N] = lp(noise(N), 1500 + 7000 * bright)
+    a = np.zeros(N + 2)
+    a[0], a[N], a[N + 1] = 1.0, -0.5 * decay, -0.5 * decay
+    y = lfilter([1.0], a, x)
+    return y / (np.abs(y).max() + 1e-9) * fade(n, 0.001, 0.25) * 0.5
+
+
+def brush():
+    n = int(0.25 * SR)
+    return bp(noise(n), 1500, 7000) * np.exp(-tvec(n) * 16) * 0.5
+
+
+def beat(buf, t0, d, bpm=84, kick=0.45, snare=0.18, hat=0.06):
+    """克制的鼓：一、三拍底鼓，二、四拍刷子军鼓，八分音符的沙锤。"""
+    b = 60 / bpm
+    k = 0
+    while k * b < d:
+        tt = t0 + k * b
+        if k % 2 == 0:
+            add(buf, tt, lp(DRUM['kick'], 900), kick)
+        else:
+            add(buf, tt, brush(), snare)
+        add(buf, tt + b / 2, DRUM['hat'], hat, pan=0.3)
+        k += 1
+
+
+def melody(buf, t0, d, notes, step, voice=ks, vel=0.5, pan=-0.15):
+    """notes: 音高列表（None 是休止），按 step 秒一个往后排，循环到 d 秒。"""
+    k = 0
+    while k * step < d - 0.3:
+        m = notes[k % len(notes)]
+        if m is not None:
+            add(buf, t0 + k * step, voice(m, 2.6), vel, pan=pan)
+        k += 1
+
+
+C = {'Am': [45, 57, 60, 64], 'F': [41, 57, 60, 65], 'C': [48, 55, 60, 64], 'G': [43, 55, 59, 62], 'Dm': [38, 57, 62, 65],
+     'Em': [40, 55, 59, 64], 'Bb': [46, 58, 62, 65], 'D': [38, 57, 62, 66], 'A': [45, 57, 61, 64], 'Bm': [47, 59, 62, 66]}
+
+
+def theme(chords, step=0.45, cutoff=1200, beat_bpm=None, pad_gain=0.34, vel=0.42, extra=None):
+    def f(buf, t0, d):
+        arpeggio(buf, t0, d, [C[c] for c in chords], step=step, vel=vel)
+        bar = step * 8
+        k = 0
+        while k * bar < d:
+            ch = C[chords[k % len(chords)]]
+            add(buf, t0 + k * bar, pad(ch[1:], min(bar, d - k * bar) + 1.0, cutoff, 0.6, 0.9), pad_gain)
+            add(buf, t0 + k * bar, drone(ch[0], min(bar, d - k * bar) + 0.6, 0.3, 0.6), 0.25)
+            k += 1
+        if beat_bpm:
+            beat(buf, t0 + 0.02, d, beat_bpm)
+        if extra:
+            extra(buf, t0, d)
+    return f
+
+
+PENTA_A = [69, 72, 74, 76, 79, 81]
+MOODS = {
+    'lobby': m_lobby, 'run': m_run, 'after': m_after, 'title': m_title, 'bed': m_bed, 'reveal': m_reveal,
+    'duel': theme(['Dm', 'Bb', 'F', 'C'], step=0.38, cutoff=900, beat_bpm=80),
+    'shop': theme(['C', 'G', 'Am', 'F'], step=0.3, cutoff=1500),
+    'source': theme(['F', 'C', 'Dm', 'Bb'], step=0.55, cutoff=1100),
+    'europe': theme(['G', 'Em', 'C', 'D'], step=0.34, cutoff=1500),
+    'germany': theme(['Am', 'F', 'C', 'G'], step=0.36, cutoff=1300, beat_bpm=84),
+    'forum': theme(['Am', 'Em', 'F', 'C'], step=0.6, cutoff=900, vel=0.32),
+    'germany2': theme(['Em', 'C', 'G', 'D'], step=0.3, cutoff=1500, beat_bpm=92),
+    'egg': theme(['Em', 'C', 'Am', 'Bm'], step=0.5, cutoff=900, extra=lambda b, t0, d: add(b, t0, shimmer(d + 0.5), 0.14)),
+    'both': theme(['C', 'G'], step=0.5, cutoff=1500),
+    'yc': theme(['Am', 'F', 'C', 'G'], step=0.5, cutoff=1100, vel=0.3,
+                extra=lambda b, t0, d: melody(b, t0 + 1.0, d - 1.0, [76, None, 79, 81, None, 79, 76, None, 74, 76, None, None, 72, 74, 76, None], 0.5)),
+    'decline': theme(['Am', 'Dm', 'F', 'Em'], step=0.65, cutoff=800, vel=0.34),
+    'remain': theme(['F', 'C'], step=0.6, cutoff=1500, extra=lambda b, t0, d: add(b, t0 + 0.3, shimmer(d + 0.5), 0.14)),
+    'hypixel': theme(['D', 'Bm', 'G', 'A'], step=0.33, cutoff=1700, beat_bpm=90),
+    'hypixel2': theme(['G', 'D', 'Em', 'C'], step=0.33, cutoff=1800, beat_bpm=90),
+    'china': theme(['C', 'Am', 'F', 'G'], step=0.48, cutoff=1300, vel=0.3,
+                   extra=lambda b, t0, d: melody(b, t0 + 0.5, d - 0.5, [79, 76, None, 74, 72, None, 74, 76, 79, None, 81, 79, None, None, 76, None], 0.48, vel=0.45)),
+    'bloom': theme(['F', 'G', 'C', 'C'], step=0.4, cutoff=1900, beat_bpm=88, extra=lambda b, t0, d: add(b, t0, shimmer(d + 0.5), 0.16)),
+    'peak': theme(['D', 'A', 'Bm', 'G'], step=0.3, cutoff=2000, beat_bpm=96),
+    'beyond': theme(['A', 'D'], step=0.36, cutoff=1700),
+    'question': theme(['Am', 'F'], step=0.7, cutoff=800, vel=0.3, pad_gain=0.28),
+    'chain': theme(['C', 'G', 'Am', 'F'], step=0.4, cutoff=1500, beat_bpm=80),
+    'outro': theme(['F', 'C', 'G', 'C'], step=0.5, cutoff=1700, extra=lambda b, t0, d: add(b, t0, shimmer(d + 1), 0.14)),
+}
+
+
+def score(tl, cues, n):
+    """电影感配乐：每个 score 提示点开始一段情绪，持续到下一个 score 提示点（或片尾）。"""
+    buf = np.zeros((2, n))
+    marks = sorted((c for c in cues if c['sfx'] == 'score'), key=lambda c: c['t'])
+    for i, c in enumerate(marks):
+        nxt = marks[i + 1]['t'] if i + 1 < len(marks) else tl['duration']
+        MOODS[c['name']](buf, c['t'], max(0.5, nxt - c['t']))
+    buf = reverb(buf, rt=3.0, wet=0.34)
+    for c in cues:
+        if c['sfx'] == 'tapestop':
+            tape_stop(buf, c['t'], c['dur'])
     return buf
 
 
@@ -229,7 +506,45 @@ def sweep(f0, f1, dur, kind='sine', curve='exp'):
     return np.sin(2 * np.pi * ph)
 
 
-def sfx(name):
+def sfx(name, dur=None):
+    if name == 'snuff':
+        # 灯笼熄灭：一小口闷闷的气声
+        n = int(0.18 * SR)
+        t = tvec(n)
+        return 0.5 * lp(noise(n), 1100) * np.exp(-t * 26) + 0.3 * np.sin(2 * np.pi * 70 * t) * np.exp(-t * 22)
+    if name == 'step':
+        n = int(0.06 * SR)
+        return 0.4 * lp(noise(n), 900) * np.exp(-tvec(n) * 70)
+    if name == 'riser':
+        # 渐强的上升音：分段带通噪声越扫越高 + 一条上滑的正弦
+        dur = dur or 1.8
+        n = int(dur * SR)
+        k = tvec(n) / dur
+        nz, out = noise(n), np.zeros(n)
+        for i in range(12):
+            a, b = i * n // 12, (i + 1) * n // 12
+            f = 300 * 12 ** (i / 11)
+            out[a:b] = bp(nz, f * 0.7, min(f * 1.5, 18000))[a:b]
+        return (0.6 * out + 0.35 * sweep(110, 440, dur)) * k ** 2.2 * 0.6
+    if name == 'braam':
+        # 低沉的铜管式冲击：失谐锯齿波过饱和，滤波器先开后合，再垫一层次低音
+        n = int(3.2 * SR)
+        t = tvec(n)
+        x = sum(wave('saw', hz(m) * (1 + d), n) for m in (33, 45, 52) for d in (-0.004, 0, 0.004))
+        x = np.tanh(x * 0.5)
+        k = np.minimum(t / 0.12, 1) * np.exp(-t * 1.3)
+        x = lp(x, 260) * (1 - k) + lp(x, 1900) * k
+        return (0.5 * x + 0.7 * np.sin(2 * np.pi * 55 * t) * np.exp(-t * 1.4)) * np.minimum(t / 0.015, 1) * np.exp(-t * 0.8)
+    if name == 'pluck':
+        return ks(76, 1.4, 0.994, 0.8) * 0.8
+    if name == 'swell':
+        # 时间流逝：反向的镲片 + 慢慢升高的正弦
+        dur = dur or 2.0
+        n = int(dur * SR)
+        k = tvec(n) / dur
+        return (0.5 * hp(noise(n), 3000) * k ** 3 + 0.3 * sweep(220, 660, dur)) * k ** 1.6 * 0.5
+    if name == 'rewind':
+        return sfx('whoosh')[::-1] * 0.8
     if name == 'scratch':
         # 唱片急停：音高来回抖 + 噪声
         n = int(0.4 * SR)
@@ -356,7 +671,10 @@ def main():
     voice = np.pad(voice, (0, max(0, n - len(voice))))[:n]
 
     music = bgm(tl, n)
-    music *= 0.11 / (np.sqrt(np.mean(music ** 2)) + 1e-9)        # BGM 约 -19 dBFS RMS
+    rms = lambda x: np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2)) if np.any(np.abs(x) > 1e-4) else 1.0
+    music *= 0.11 / (rms(music) + 1e-9)                          # 芯片风 BGM 约 -19 dBFS RMS
+    cine = score(tl, cues, n)
+    music += cine * (0.085 / (rms(cine) + 1e-9))                  # 电影配乐稍轻一些
     gain = np.ones(n)
     ons = sorted(c['t'] for c in cues if c['sfx'] == 'music_on')
     for t0 in sorted(c['t'] for c in cues if c['sfx'] == 'music_off'):
@@ -374,9 +692,11 @@ def main():
     for c in cues:
         if c['sfx'] in MUSIC_CTRL:
             continue
-        if c['sfx'] not in cache:
-            cache[c['sfx']] = sfx(c['sfx'])
-        add(fx, c['t'], cache[c['sfx']], 0.55, pan=float(RNG.uniform(-0.25, 0.25)))
+        key = (c['sfx'], c.get('dur'))
+        if key not in cache:
+            cache[key] = sfx(c['sfx'], c.get('dur'))
+        add(fx, c['t'], cache[key], 0.55, pan=float(RNG.uniform(-0.25, 0.25)))
+    fx = reverb(fx, rt=1.6, wet=0.18, seed=5)
 
     mix = music + fx + np.stack([voice, voice]) * 0.95
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)                       # 软限幅

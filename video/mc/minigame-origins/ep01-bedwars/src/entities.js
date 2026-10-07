@@ -1,6 +1,6 @@
 // 场景里的“演员”：人物、床、掉落物、粒子、方块拼字。全部按时间 t 摆姿势。
 import * as THREE from 'three';
-import { makeSkin, boxRects, SKIN_PARTS, tileUV, TEAM, TEAM_CSS } from './textures.js';
+import { makeSkin, classicSkin, leatherTexture, boxRects, SKIN_PARTS, tileUV, TEAM, TEAM_CSS } from './textures.js';
 import { itemMesh, blockGeometry, voxelMaterials } from './voxel.js';
 import { rng, clamp, hash, E, prog } from './util.js';
 
@@ -20,8 +20,9 @@ function setBoxUV(geo, rects, texW, texH) {
 
 // ---------------------------------------------------------------- 人物
 const PX = 0.9 / 16;
+// o.classic：'steve' / 'alex' / 变体（经典默认皮肤风格）；o.armor：队伍颜色的皮革胸甲 + 护腿
 export function makePlayer(o = {}) {
-  const skin = makeSkin(o.skin || { shirt: TEAM_CSS[o.team || 'red'], seed: o.seed || 1 });
+  const skin = o.classic ? classicSkin(o.classic) : makeSkin(o.skin || { shirt: TEAM_CSS[o.team || 'red'], seed: o.seed || 1 });
   const mat = new THREE.MeshLambertMaterial({ map: skin.tex });
   const part = (name, w, h, d) => {
     const g = new THREE.BoxGeometry(w * PX, h * PX, d * PX);
@@ -39,12 +40,21 @@ export function makePlayer(o = {}) {
   const armL = pivot(6, 22, 0, part('armL', 4, 12, 4), -4);
   const legR = pivot(-2, 12, 0, part('legR', 4, 12, 4), -6);
   const legL = pivot(2, 12, 0, part('legL', 4, 12, 4), -6);
+  if (o.armor) {
+    // 护甲比身体大一圈（原版的第二层）
+    const am = new THREE.MeshLambertMaterial({ map: leatherTexture(TEAM_CSS[o.armor] || o.armor) });
+    const shell = (w, h, d, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * PX, h * PX, d * PX), am); m.position.set(x * PX, y * PX, z * PX); m.castShadow = true; parent.add(m); return m; };
+    shell(9, 12.6, 5, 0, 18, 0, body);
+    shell(5, 6, 5, 0, -2.5, 0, armR); shell(5, 6, 5, 0, -2.5, 0, armL);
+    shell(4.8, 9, 4.8, 0, -4.2, 0, legR); shell(4.8, 9, 4.8, 0, -4.2, 0, legL);
+  }
   let held = null;
   const api = {
     group: root, head, armR, armL, legR, legL, body, material: mat,
     hold(mesh) { if (held) armR.remove(held); held = mesh; if (mesh) { mesh.position.set(0, -10 * PX, 3 * PX); mesh.rotation.set(-Math.PI / 2.2, Math.PI / 2, 0); armR.add(mesh); } },
     // walk: 步伐相位（弧度）；swing: 0..1 挥动相位；look: [偏航, 俯仰]
-    pose({ walk = 0, walkAmt = 0, swing = null, look = [0, 0], wave = 0, lie = 0, cheer = 0 } = {}) {
+    // lean：身体前倾（跑步时用）
+    pose({ walk = 0, walkAmt = 0, swing = null, look = [0, 0], wave = 0, lie = 0, cheer = 0, lean = 0 } = {}) {
       const s = Math.sin(walk) * 0.75 * walkAmt;
       legR.rotation.x = s; legL.rotation.x = -s;
       armR.rotation.set(-s * 0.8, 0, 0.05); armL.rotation.set(s * 0.8, 0, -0.05);
@@ -55,8 +65,8 @@ export function makePlayer(o = {}) {
       }
       if (wave) { armL.rotation.z = -2.6 + Math.sin(wave) * 0.35; }
       if (cheer) { armR.rotation.z = 2.6 * cheer; armL.rotation.z = -2.6 * cheer; armR.rotation.x = armL.rotation.x = 0; }
-      head.rotation.set(look[1], look[0], 0);
-      body.rotation.x = -lie * Math.PI / 2;
+      head.rotation.set(look[1] - lean, look[0], 0);
+      body.rotation.x = -lie * Math.PI / 2 + lean;
       body.position.y = lie * 0.68;
       body.position.y += Math.abs(Math.sin(walk)) * 0.04 * walkAmt;
       return api;
@@ -105,6 +115,37 @@ export function makeFPV(o = {}) {
     },
   };
   return api.update();
+}
+
+// 原版样式的村民：长脑袋、大鼻子、一字眉、袍子、双手抱在胸前
+export function makeVillager(o = {}) {
+  const skinC = o.skin || '#c29c88', robe = o.robe || '#8a6340', robeD = o.robeD || '#6e4c2e';
+  const C = h => new THREE.Color(h);
+  const tex = (w, h, fn) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), r = rng(w * 7 + h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const col = fn(x, y), k = 0.95 + r() * 0.08; const cc = C(col); g.fillStyle = `rgb(${(cc.r * 255 * k) | 0},${(cc.g * 255 * k) | 0},${(cc.b * 255 * k) | 0})`; g.fillRect(x, y, 1, 1); }
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const face = tex(8, 10, (x, y) => (y === 3 && x >= 1 && x <= 6 ? '#3b2a1e' : y === 4 && (x === 2 || x === 5) ? '#2f6b35' : y === 4 && (x === 1 || x === 6) ? '#f0f0f0' : skinC));
+  const skinT = tex(8, 10, () => skinC), robeT = tex(8, 16, (x, y) => (y === 0 || x === 0 || x === 7 ? robeD : robe));
+  const lam = t => new THREE.MeshLambertMaterial({ map: t });
+  const sk = lam(skinT), rb = lam(robeT);
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const box = (w, h, d, x, y, z, mats, parent = body) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * PX, h * PX, d * PX), mats); m.position.set(x * PX, y * PX, z * PX); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const headPivot = new THREE.Group(); headPivot.position.set(0, 24 * PX, 0); body.add(headPivot);
+  box(8, 10, 8, 0, 5, 0, [sk, sk, sk, sk, lam(face), sk], headPivot);
+  box(2, 4, 2, 0, 2, 5, sk, headPivot);                       // 鼻子
+  box(8, 12, 6, 0, 18, 0, rb);                                 // 上身
+  box(8.4, 7, 6.4, 0, 9.5, 0, rb);                             // 袍子下摆
+  box(4, 6, 4, -2, 3, 0, lam(tex(4, 6, () => '#4a3424')));     // 脚
+  box(4, 6, 4, 2, 3, 0, lam(tex(4, 6, () => '#4a3424')));
+  const arms = new THREE.Group(); arms.position.set(0, 19 * PX, 3.2 * PX); arms.rotation.x = -0.75; body.add(arms);
+  box(8, 4, 4, 0, 0, 0, rb, arms);                             // 抱在胸前的手臂
+  box(4, 4, 4, -4.6, 1.5, -1.2, rb, arms); box(4, 4, 4, 4.6, 1.5, -1.2, rb, arms);
+  box(4, 4, 4, 0, -0.2, 0.3, sk, arms);                        // 露出来的手
+  const api = { group: root, pose({ look = [0, 0] } = {}) { headPivot.rotation.set(look[1], look[0], 0); return api; } };
+  return api;
 }
 
 export function makeMerchant(seed = 3, robe = '#7a5230', hat = '#3a2a1a') {
@@ -316,12 +357,38 @@ export function makeBeam(color = '#ffe08a', height = 30, radius = 0.45) {
   return m;
 }
 
+// ---------------------------------------------------------------- 空气里的浮尘：被灯光照到的小亮点，慢慢飘
+export class Motes {
+  // box: [[x0, y0, z0], [x1, y1, z1]]
+  constructor(n = 240, box = [[-10, 0, -10], [10, 6, 10]], o = {}) {
+    const r = rng(o.seed || 5);
+    this.p = Array.from({ length: n }, () => [lerpR(r, box[0][0], box[1][0]), lerpR(r, box[0][1], box[1][1]), lerpR(r, box[0][2], box[1][2]), r() * 6.28, 0.04 + r() * 0.1]);
+    this.box = box;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+    this.points = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTexture(), color: o.color || '#ffd9a8', size: o.size || 0.07, sizeAttenuation: true, transparent: true, opacity: o.opacity ?? 0.75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    this.points.frustumCulled = false;
+    this.mesh = this.points;
+  }
+  update(t) {
+    const a = this.points.geometry.attributes.position, [b0, b1] = this.box, h = b1[1] - b0[1];
+    this.p.forEach(([x, y, z, ph, vy], i) => {
+      const yy = b0[1] + ((y - b0[1] + t * vy) % h + h) % h;
+      a.setXYZ(i, x + Math.sin(t * 0.21 + ph) * 0.5, yy, z + Math.cos(t * 0.17 + ph * 1.3) * 0.5);
+    });
+    a.needsUpdate = true;
+  }
+}
+const lerpR = (r, a, b) => a + (b - a) * r();
+
 // ---------------------------------------------------------------- 人群：把一个人物烘焙成一个几何体，再用实例化批量摆放
 const _crowdGeo = new Map();
+// team 可以是队伍名，也可以直接给衣服颜色（'#3b4049'）
 function bakedPerson(team, seed) {
   const key = team + ':' + seed;
   if (_crowdGeo.has(key)) return _crowdGeo.get(key);
-  const p = makePlayer({ team, seed });
+  const p = team.startsWith('#') ? makePlayer({ skin: { shirt: team, seed, pants: ['#2b2f3a', '#3a3530', '#262a30', '#45403a'][seed % 4] } })
+    : team.includes('steve') || team.includes('alex') ? makePlayer({ classic: team }) : makePlayer({ team, seed });
   p.pose({ walk: 0.6, walkAmt: 0.25 });
   p.group.updateMatrixWorld(true);
   const geos = [];
@@ -350,7 +417,7 @@ export function makeCrowd(spots, seedBase = 1) {
   spots.forEach((s, i) => { (byTeam[s[4]] || (byTeam[s[4]] = [])).push([...s, i]); });
   const meshes = [];
   for (const [team, list] of Object.entries(byTeam)) {
-    const { geo, mat } = bakedPerson(team, seedBase + team.length);
+    const { geo, mat } = bakedPerson(team, seedBase + (team.startsWith('#') ? parseInt(team.slice(1), 16) % 97 : team.length));
     const m = new THREE.InstancedMesh(geo, mat, list.length);
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
     m.userData.list = list;
@@ -376,7 +443,7 @@ export function makeCrowd(spots, seedBase = 1) {
 }
 
 // ---------------------------------------------------------------- 罗布乐思风格的圆润床（与方块风格形成对比）
-export function makeSmoothBed() {
+export function makeSmoothBed(o = {}) {
   const grp = new THREE.Group();
   const red = new THREE.MeshStandardMaterial({ color: '#e5483d', roughness: 0.35, metalness: 0.05 });
   const white = new THREE.MeshStandardMaterial({ color: '#f4f4f4', roughness: 0.4 });
@@ -384,7 +451,7 @@ export function makeSmoothBed() {
   const dark = new THREE.MeshStandardMaterial({ color: '#1d1d22', roughness: 0.3 });
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.3, 8, 16), red); body.rotation.z = Math.PI / 2; body.position.y = 0.75; grp.add(body);
   const pillow = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.5, 6, 12), white); pillow.rotation.x = Math.PI / 2; pillow.position.set(-0.75, 1.05, 0); grp.add(pillow);
-  for (const z of [-0.18, 0.18]) {
+  if (o.eyes !== false) for (const z of [-0.18, 0.18]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), white); eye.position.set(0.95, 0.95, z); grp.add(eye);
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), dark); pupil.position.set(1.04, 0.95, z); grp.add(pupil);
   }

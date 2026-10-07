@@ -1,5 +1,5 @@
-// 主循环：3D 舞台渲染 → 2D 合成（叠加层、调色、转场、HUD、字幕）。
-import { W, H, TL, prog, env } from './util.js';
+// 主循环：3D 舞台渲染 → 2D 合成（调色、叠加层、转场、宽银幕黑边、字幕）。
+import { W, H, TL, prog } from './util.js';
 import { buildAtlas } from './textures.js';
 import { createRenderer } from './world.js';
 import * as O from './overlay.js';
@@ -8,12 +8,17 @@ import { SCENES } from './scenes.js';
 const cv = document.getElementById('c');
 const g = cv.getContext('2d');
 let renderer = null;
-const DIP = 0.3;      // 黑场过渡（场景可用 trans: 'dip' 指定）
-const TW = 0.2;       // 甩镜转场的半宽
+const BAR = 138;      // 2.39:1 宽银幕黑边（上下各 138px）
+const DIP = 0.35;     // 黑场过渡的半宽
+const DIS = 0.45;     // 叠化的半宽
+const TW = 0.2;       // 甩镜的半宽
+// 底片感：饱和度略降、反差略提；暗部抬一点偏青，亮部偏暖（见 tone）
+const LOOK = 'saturate(0.86) contrast(1.1)';
+const GRADE = { grain: 0.035, vignette: 0.42 };
 const NO_SUB = new Set(['T01']);
 
 const canvas2 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-// 便宜的模糊：缩到 1/8 再放大（论坛卡片背后用）
+// 便宜的模糊：缩到 1/8 再放大
 let small = null;
 function blurred(src) {
   small = small || canvas2(W / 8, H / 8);
@@ -31,23 +36,34 @@ function smear(src, k, dir) {
   for (let i = 1; i <= n; i++) g.drawImage(src, (i / n) * amp, 0, W, H);
   g.globalAlpha = 1;
 }
-// 柔光：只留亮部、糊开，再用“滤色”叠回去
+// 分离色调：滤色一层深青（暗部被抬起、偏青），正片叠底一层暖白（亮部偏暖）
+function tone(o = {}) {
+  g.save();
+  g.globalCompositeOperation = 'screen'; g.fillStyle = o.lift || '#0b151a'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = o.gain || '#fff0e0'; g.fillRect(0, 0, W, H);
+  g.restore();
+}
+// 柔光：只留亮部、糊开、染成暖色，再用“滤色”叠回去（胶片的高光溢出）
 let glowC = null;
-function glow(src, a) {
+function glow(src, a, tint = '#ffcf9e') {
+  if (a <= 0) return;
   glowC = glowC || canvas2(W / 4, H / 4);
   const s = glowC.getContext('2d');
-  s.filter = 'brightness(0.85) contrast(3.2) blur(5px)';
+  s.filter = 'brightness(0.85) contrast(3.2) blur(6px)';
   s.clearRect(0, 0, W / 4, H / 4);
   s.drawImage(src, 0, 0, W / 4, H / 4);
   s.filter = 'none';
+  s.globalCompositeOperation = 'multiply'; s.fillStyle = tint; s.fillRect(0, 0, W / 4, H / 4);
+  s.globalCompositeOperation = 'source-over';
   g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.imageSmoothingEnabled = true;
   g.drawImage(glowC, 0, 0, W, H);
   g.restore();
 }
-// 叠加层先画到离屏画布，转场时整体淡一点
-let ovC = null;
+let ovC = null, bufC = null;
 
-function drawSubtitle(t, lift) {
+const barsOf = (sc, t) => BAR * (sc && sc.bars ? sc.bars(t) : 1);
+
+function drawSubtitle(t, bar, lift) {
   let cur = null;
   for (let i = 0; i < TL.lines.length; i++) {
     const ln = TL.lines[i], nx = TL.lines[i + 1];
@@ -56,18 +72,66 @@ function drawSubtitle(t, lift) {
   }
   if (!cur || NO_SUB.has(cur.ln.id)) return;
   const a = Math.min(prog(t, cur.ln.start - 0.06, 0.12), 1 - prog(t, cur.until - 0.12, 0.12));
-  O.subtitle(g, cur.ln.sub, a, lift);
+  O.subtitle(g, cur.ln.sub, a, lift, bar);
 }
 
-// 所有转场点：场景交界 + 场景内切镜
+// 所有转场点：场景交界（默认黑场）+ 场景内切镜（默认硬切，不加效果）
 function transitions() {
   const out = [];
   TL.scenes.forEach((s, i) => {
     const sc = SCENES[s.id];
-    if (i > 0) out.push({ t: s.start, style: (sc && sc.trans) || 'whip', dir: i % 2 ? 1 : -1 });
-    if (sc && sc.cuts) sc.cuts().forEach((c, j) => out.push({ t: c, style: sc.cutStyle || 'whip', dir: (i + j) % 2 ? -1 : 1 }));
+    if (i > 0) out.push({ t: s.start, style: (sc && sc.trans) || 'dip', dir: i % 2 ? 1 : -1, a: i - 1, b: i });
+    if (sc && sc.cuts) sc.cuts().forEach((c, j) => {
+      const x = typeof c === 'number' ? { t: c } : c;
+      out.push({ t: x.t, style: x.style || sc.cutStyle || 'cut', dir: (i + j) % 2 ? -1 : 1 });
+    });
   });
   return out;
+}
+function transitionAt(t) {
+  const r = { whip: 0, dir: 1, dip: 0, flash: 0, dissolve: null };
+  for (const b of transitions()) {
+    const d = Math.abs(t - b.t);
+    if (b.style === 'dip') { if (d < DIP) r.dip = Math.max(r.dip, 1 - d / DIP); }
+    else if (b.style === 'dissolve') { if (d < DIS && b.a !== undefined) r.dissolve = { a: b.a, b: b.b, k: (t - b.t + DIS) / (2 * DIS) }; }
+    else if (b.style === 'whip' && d < TW) {
+      const k = 1 - d / TW;
+      if (k > r.whip) { r.whip = k; r.dir = b.dir; }
+      r.flash = Math.max(r.flash, 1 - d / 0.07);
+    }
+  }
+  return r;
+}
+
+// 画一个场景的完整画面（3D + 调色 + 叠加层），结果在 g 上
+function compose(sc, s, t, whip = 0, dir = 1) {
+  const stage = sc.frame(t, s);
+  stage.tick(Math.max(0, t));
+  renderer.toneMappingExposure = stage.exposure;
+  // 有完整黑边时只光栅化中间那一条（软件渲染，能省下约四分之一的时间）
+  const band = barsOf(sc, t) >= BAR - 0.5;
+  renderer.setScissorTest(false);
+  if (band) { renderer.clear(); renderer.setScissor(0, BAR, W, H - 2 * BAR); renderer.setScissorTest(true); }
+  renderer.render(stage.scene, stage.camera);
+  renderer.setScissorTest(false);
+  const src = renderer.domElement;
+  g.imageSmoothingEnabled = true;
+  g.filter = `${sc.film === false ? '' : LOOK} ${(sc.look && sc.look(t)) || ''}`.trim() || 'none';
+  if (sc.blur && sc.blur(t) > 0) blurred(src);
+  else if (whip > 0.02) smear(src, whip, dir);
+  else g.drawImage(src, 0, 0, W, H);
+  g.filter = 'none';
+  if (sc.tone !== false && sc.film !== false) tone(sc.tone);
+  glow(src, sc.glow ?? 0.2, sc.glowTint);
+  // 叠加层先画到离屏画布，转场时整体淡一点
+  ovC = ovC || canvas2(W, H);
+  const o = ovC.getContext('2d');
+  o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.filter = 'none'; o.clearRect(0, 0, W, H);
+  o.save(); sc.overlay(o, t, s, stage); o.restore();
+  g.globalAlpha = 1 - 0.85 * whip;
+  g.drawImage(ovC, 0, 0);
+  g.globalAlpha = 1;
+  if (sc.post) sc.post(g, t, s);
 }
 
 export function renderAt(t) {
@@ -75,47 +139,28 @@ export function renderAt(t) {
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   g.filter = 'none';
-  const cover = t < 0;
+  if (t < 0) { compose(SCENES.__cover, null, t); O.grade(g, 0, { grain: 0, vignette: GRADE.vignette }); return; }
   let i = TL.scenes.findIndex(s => t >= s.start && t < s.end);
   if (i < 0) i = TL.scenes.length - 1;
-  const s = cover ? null : TL.scenes[i];
-  const sc = cover ? SCENES.__cover : SCENES[s.id];
-  const stage = sc.frame(t, s);
-  stage.tick(Math.max(0, t));
-  renderer.toneMappingExposure = stage.exposure;
-  renderer.render(stage.scene, stage.camera);
-  const src = renderer.domElement;
-  // 转场强度
-  let whip = 0, dir = 1, dip = 0, flash = 0;
-  if (!cover) for (const b of transitions()) {
-    const d = Math.abs(t - b.t);
-    if (b.style === 'dip') { if (d < DIP) dip = Math.max(dip, 1 - d / DIP); }
-    else if (d < TW) { const k = 1 - d / TW; if (k > whip) { whip = k; dir = b.dir; } flash = Math.max(flash, 1 - d / 0.07); }
-  }
-  // 3D 画面：调色 + 转场拖影 + 柔光
-  g.imageSmoothingEnabled = true;
-  g.filter = `saturate(1.16) contrast(1.05) ${(sc.look && sc.look(t)) || ''}`;
-  if (sc.blur && sc.blur(t) > 0) blurred(src);
-  else if (whip > 0.02) smear(src, whip, dir);
-  else g.drawImage(src, 0, 0, W, H);
-  g.filter = 'none';
-  glow(src, sc.glow ?? 0.16);
-  // 叠加层
-  ovC = ovC || canvas2(W, H);
-  const o = ovC.getContext('2d');
-  o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.clearRect(0, 0, W, H);
-  o.save(); sc.overlay(o, t, s, stage); o.restore();
-  g.globalAlpha = 1 - 0.85 * whip;
-  g.drawImage(ovC, 0, 0);
-  g.globalAlpha = 1;
-  if (sc.post) sc.post(g, t, s);
-  O.grade(g, Math.max(0, t), { grain: 0, vignette: 0.3 });
-  if (cover) return;
-  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${0.4 * flash})`; g.fillRect(0, 0, W, H); }
-  O.fadeBlack(g, dip);
-  const yr = typeof sc.year === 'function' ? sc.year(t) : sc.year;
-  if (yr !== undefined) { const a = env(t, s.start + 0.3, s.end, 0.5, 0.4); O.seriesBadge(g, a); O.yearBar(g, yr, a); }
-  drawSubtitle(t, sc.subLift ? sc.subLift(t) : 0);
+  const s = TL.scenes[i], sc = SCENES[s.id];
+  const tr = transitionAt(t);
+  if (tr.dissolve) {
+    // 叠化：先画上一场，存起来；再画下一场，把上一场按比例盖回去
+    const A = TL.scenes[tr.dissolve.a], B = TL.scenes[tr.dissolve.b];
+    compose(SCENES[A.id], A, t);
+    bufC = bufC || canvas2(W, H);
+    bufC.getContext('2d').drawImage(cv, 0, 0);
+    compose(SCENES[B.id], B, t);
+    g.globalAlpha = 1 - tr.dissolve.k; g.drawImage(bufC, 0, 0); g.globalAlpha = 1;
+  } else compose(sc, s, t, tr.whip, tr.dir);
+  O.grade(g, t, GRADE);
+  if (tr.flash > 0) { g.fillStyle = `rgba(255,255,255,${0.4 * tr.flash})`; g.fillRect(0, 0, W, H); }
+  O.fadeBlack(g, tr.dip);
+  // 宽银幕黑边 + 黑边里的小字
+  const bar = barsOf(sc, t);
+  if (bar > 0.5) { g.fillStyle = '#000'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar); }
+  if (sc.label) { const lb = sc.label(t); if (lb) O.barLabels(g, bar, lb.a ?? 1, lb.left, lb.right); }
+  drawSubtitle(t, bar, sc.subLift ? sc.subLift(t) : 0);
 }
 
 function collectCues() {
@@ -129,8 +174,9 @@ function collectCues() {
 
 async function init() {
   await Promise.all([
-    document.fonts.load('48px FP', '起床战争'), document.fonts.load('48px Smiley', '起床战争'),
+    document.fonts.load('48px FP', '起床战争'),
     document.fonts.load('500 48px NotoSC', '起床战争'), document.fonts.load('700 48px NotoSC', '起床战争'), document.fonts.load('900 48px NotoSC', '起床战争'),
+    document.fonts.load('600 48px NotoSerif', '起床战争'), document.fonts.load('900 48px NotoSerif', '起床战争'),
   ]);
   await document.fonts.ready;
   buildAtlas();
