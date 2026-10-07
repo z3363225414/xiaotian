@@ -1191,8 +1191,8 @@ SCENES.peak = {
     } else {
       const a = env(t, tB + 0.3, s.end + 0.3, 0.6, 0.3);
       const [lx, ly] = project(stage, -4.5, 3.6, 0.5), [rx, ry] = project(stage, 5.5, 3.6, 0.5);
-      O.kicker(g, 'MINECRAFT', lx, ly, a, { size: 26, spacing: 10, color: O.COL.bone });
-      O.kicker(g, 'ROBLOX', rx, ry, a, { size: 26, spacing: 10, color: O.COL.bone });
+      O.kicker(g, 'MINECRAFT', lx, ly, a, { size: 36, spacing: 10, color: O.COL.bone, family: O.FONT.serif, weight: 600 });
+      O.kicker(g, 'ROBLOX', rx, ry, a, { size: 36, spacing: 10, color: O.COL.bone, family: O.FONT.serif, weight: 600 });
     }
   },
 };
