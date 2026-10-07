@@ -1,29 +1,38 @@
 #!/usr/bin/env python3
-"""把像素字体裁成只含本集用到的字（几 MB → 几十 KB）。
+"""把字体裁成只含本集用到的字（几 MB → 几十 KB）。
 
-用法：python tools/subset_font.py ep01-bedwars path/to/fusion-pixel-12px-proportional-zh_hans.ttf
-字体：Fusion Pixel Font（SIL OFL 1.1，https://github.com/TakWolf/fusion-pixel-font）
+用法：
+  python tools/subset_font.py ep01-bedwars \
+      --pixel  path/to/fusion-pixel-12px-proportional-zh_hans.ttf \
+      --noto   path/to/dir-with-NotoSansSC-{Medium,Bold,Black}.otf
+
+字体（均为 SIL OFL 1.1）：
+  Fusion Pixel Font  https://github.com/TakWolf/fusion-pixel-font
+  Noto Sans SC       https://github.com/notofonts/noto-cjk
+得意黑（Smiley Sans）含保留字体名，按原样随仓库分发，不做裁剪。
 """
+import argparse
 import glob
 import os
-import sys
 
 from fontTools import subset
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def main():
-    ep, src = sys.argv[1], sys.argv[2]
-    epdir = os.path.join(ROOT, ep)
+def used_chars(epdir):
     chars = set(chr(c) for c in range(0x20, 0x7f))
-    chars |= set('，。；：、！？“”‘’（）《》——…·×→←↑↓★☆✖✔')
-    files = [os.path.join(epdir, 'script.json'), os.path.join(epdir, 'index.html')] + glob.glob(os.path.join(epdir, 'js', '*.js'))
+    chars |= set('，。；：、！？“”‘’（）《》——…·×→←↑↓★☆✖✔＝')
+    files = [os.path.join(epdir, 'script.json'), os.path.join(epdir, 'index.html')]
+    files += glob.glob(os.path.join(epdir, 'src', '*.js')) + glob.glob(os.path.join(epdir, 'js', '*.js'))
     for f in files:
-        with open(f, encoding='utf-8') as fh:
-            chars |= set(fh.read())
-    chars = {c for c in chars if c.isprintable()}
-    out = os.path.join(epdir, 'assets', 'fonts', 'fusion-pixel-12px-zh_hans.woff2')
+        if os.path.exists(f):
+            with open(f, encoding='utf-8') as fh:
+                chars |= set(fh.read())
+    return ''.join(sorted(c for c in chars if c.isprintable()))
+
+
+def make_subset(src, out, text):
     opts = subset.Options()
     opts.flavor = 'woff2'
     opts.layout_features = ['*']
@@ -31,10 +40,27 @@ def main():
     opts.notdef_outline = True
     font = subset.load_font(src, opts)
     sub = subset.Subsetter(opts)
-    sub.populate(text=''.join(sorted(chars)))
+    sub.populate(text=text)
     sub.subset(font)
     subset.save_font(font, out, opts)
-    print(f'{len(chars)} chars -> {out} ({os.path.getsize(out) // 1024} KB)')
+    print(f'{os.path.basename(src)} -> {os.path.relpath(out, ROOT)} ({os.path.getsize(out) // 1024} KB)')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('episode')
+    ap.add_argument('--pixel')
+    ap.add_argument('--noto')
+    a = ap.parse_args()
+    epdir = os.path.join(ROOT, a.episode)
+    fonts = os.path.join(epdir, 'assets', 'fonts')
+    text = used_chars(epdir)
+    print(f'{len(text)} chars')
+    if a.pixel:
+        make_subset(a.pixel, os.path.join(fonts, 'fusion-pixel-12px-zh_hans.woff2'), text)
+    if a.noto:
+        for weight, name in [(500, 'Medium'), (700, 'Bold'), (900, 'Black')]:
+            make_subset(os.path.join(a.noto, f'NotoSansSC-{name}.otf'), os.path.join(fonts, f'NotoSansSC-{weight}.woff2'), text)
 
 
 if __name__ == '__main__':

@@ -48,13 +48,15 @@ async function openPage(browser, port) {
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('[console]', m.text()); });
   await page.goto(`http://127.0.0.1:${port}/index.html?render`);
   await page.evaluate(() => window.__ready);
+  page.setDefaultTimeout(0);
   return page;
 }
 const grab = (page, t, type = 'image/png', q = 0.95) => page.evaluate(([t, type, q]) => { window.renderAt(t); return document.getElementById('c').toDataURL(type, q).split(',')[1]; }, [t, type, q]);
 
 const srv = await serve(epdir);
 const port = srv.address().port;
-const browser = await chromium.launch({ args: ['--disable-gpu', '--force-color-profile=srgb'] });
+// 无 GPU 环境下用 SwiftShader 软件渲染 WebGL
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
 const tl = JSON.parse(fs.readFileSync(path.join(epdir, 'data', 'timeline.json'), 'utf8'));
 
 try {
