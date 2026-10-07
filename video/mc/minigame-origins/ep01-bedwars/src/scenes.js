@@ -1082,7 +1082,7 @@ function lanternField() {
     const lamps = isl.map(([x, y, z], i) => {
       const lit = blockMesh('lantern', 0.4); lit.position.set(x + 0.9, y + 2.0, z + 0.4); st.add(lit);
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), POST_MAT); post.position.set(x + 0.9, y + 1.5, z + 0.4); st.add(post);
-      const glow = makeGlow('#ffae5e', 2.6, 0.7); glow.position.copy(lit.position); st.add(glow);
+      const glow = makeGlow('#ffae5e', 3.4, 0.85); glow.position.copy(lit.position); st.add(glow);
       const bed = makeBed(TEAM8[i % 8]); at(bed, x - 0.4, y + 1, z, (i * 1.3) % 3); bed.group.visible = false; st.add(bed);
       return { lit, glow, bed };
     });
@@ -1106,16 +1106,16 @@ SCENES.china = {
     const T = cnT(), S = lanternField(), st = S.st;
     S.mists.forEach(m => m.update(t));
     // 亮灯的比例：代理时很少，开测后越来越多，“遍地开花”时全亮，而且每座岛上都有了床
-    const on = t < T.tJava ? 0.12 : t < T.tEnd ? lerp(0.12, 0.8, E.inOutSine(prog(t, T.tJava + 0.5, 6))) : t < T.tBloom ? 0.8 : 1;
+    const on = t < T.tJava ? 0.25 : t < T.tEnd ? lerp(0.25, 0.85, E.inOutSine(prog(t, T.tJava + 0.5, 6))) : t < T.tBloom ? 0.85 : 1;
     S.lamps.forEach((l, i) => {
       const k = clamp((on - S.isl[i][3] * 0.98) * 20);
-      l.lit.visible = k > 0.05; l.glow.material.opacity = 0.7 * k * candle(t, i);
+      l.lit.visible = k > 0.05; l.glow.material.opacity = 0.85 * k * candle(t, i);
       l.bed.group.visible = t >= T.tBloom && t >= T.tBloom + S.isl[i][3] * 1.2;
     });
     // 近处三盏真灯跟着最近的三座岛
     const cam = t < T.tDl ? [lerp(-6, 6, prog(t, s.start, T.tDl - s.start)), 6, 22] : t < T.tEnd ? [0, 7, 24] : [0, lerp(9, 30, E.inOutSine(prog(t, T.tEnd, s.end - T.tEnd))), lerp(26, 52, E.inOutSine(prog(t, T.tEnd, s.end - T.tEnd)))];
     const order = S.isl.map((p, i) => [i, Math.hypot(p[0] - cam[0], p[2] - cam[2])]).sort((a, b) => a[1] - b[1]);
-    S.near.forEach((l, j) => { const i = order[j][0], [x, y, z] = S.isl[i]; l.position.set(x + 0.9, y + 2.0, z + 0.4); l.intensity = S.lamps[i].lit.visible ? 5 : 0; });
+    S.near.forEach((l, j) => { const i = order[j][0], [x, y, z] = S.isl[i]; l.position.set(x + 0.9, y + 2.0, z + 0.4); l.intensity = S.lamps[i].lit.visible ? 7 : 0; });
     st.look(cam, [cam[0] * 0.5, t < T.tEnd ? 1 : lerp(1, -4, prog(t, T.tEnd, 5)), -14], 40);
     return st;
   },
