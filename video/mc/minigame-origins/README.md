@@ -8,7 +8,7 @@
 
 EP01 相关文件：
 
-- 成片 1080p30，H.264 + AAC，约 76 MB
+- 成片 1080p30（2.39:1 宽银幕构图），H.264 + AAC，约 57 MB
 - [`facts.md`](ep01-bedwars/facts.md)：史实核查表，每个日期、人名、服务器都附出处和置信度，还列了查不实、因此没写进片子的说法
 - [`script.json`](ep01-bedwars/script.json)：分镜和旁白。`sub` 是字幕原文；`voice` 是旁白声音的设置（声音描述、参考音频、随机种子）
 - `assets/voice/narrator_ref.wav`：按文字描述“设计”出来的旁白参考声音（不是真人录音），整片都用这一个音色
