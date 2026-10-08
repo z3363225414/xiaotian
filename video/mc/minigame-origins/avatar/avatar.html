@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:px;src:url(../ep01-bedwars/assets/fonts/fusion-pixel-12px-zh_hans.woff2)}
+html,body{margin:0;background:#000}canvas{display:block;image-rendering:pixelated}
+</style></head><body><canvas id="c" width="180" height="180"></canvas><script>
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const c=document.getElementById('c'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+const S=180;
+// ---- background: dusk sky with pixel stars and clouds
+const g=x.createLinearGradient(0,0,0,S);
+g.addColorStop(0,'#1b2a5e');g.addColorStop(.55,'#3d6bb3');g.addColorStop(1,'#7fb6e8');
+x.fillStyle=g;x.fillRect(0,0,S,S);
+// dithered horizontal bands for a pixel feel
+for(let y=0;y<S;y+=3)for(let i=0;i<S;i+=3){if(rnd()<.05){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(i,y,3,3)}}
+for(let i=0;i<22;i++){const sx=(rnd()*S)|0,sy=(rnd()*70)|0;x.fillStyle=`rgba(255,255,230,${.4+rnd()*.6})`;x.fillRect(sx,sy,rnd()<.25?2:1,rnd()<.25?2:1)}
+// square moon
+x.fillStyle='#f4f0d6';x.fillRect(146,14,16,16);x.fillStyle='#d9d3b0';x.fillRect(149,18,4,4);x.fillRect(155,24,3,3);x.fillRect(150,26,2,2);
+x.fillStyle='rgba(244,240,214,.18)';x.fillRect(142,10,24,24);
+// blocky clouds
+function cloud(cx,cy,w){x.fillStyle='rgba(255,255,255,.55)';x.fillRect(cx,cy,w,6);x.fillRect(cx+6,cy-4,w-12,4);x.fillStyle='rgba(210,225,245,.5)';x.fillRect(cx,cy+6,w,2)}
+cloud(8,60,34);cloud(132,74,40);
+// ---- textures 16x16
+function tex(fn){const t=[];for(let v=0;v<16;v++){t[v]=[];for(let u=0;u<16;u++)t[v][u]=fn(u,v)}return t}
+const sh=(h,k)=>{const n=parseInt(h.slice(1),16);let r=n>>16,G=n>>8&255,b=n&255;return `rgb(${r*k|0},${G*k|0},${b*k|0})`};
+const grassC=['#5f9f35','#6aab3c','#54902d','#79bb47','#4b8228'];
+const dirtC=['#866043','#79553a','#966c4a','#6c4b33','#8b6a4f'];
+const topT=tex(()=>grassC[(rnd()*grassC.length)|0]);
+const drip=[];for(let u=0;u<16;u++)drip[u]=3+((rnd()*3)|0)-(u%5==0?0:0);
+const side=tex((u,v)=>v<drip[u]?grassC[(rnd()*grassC.length)|0]:(rnd()<.06?'#a7a7a7':dirtC[(rnd()*dirtC.length)|0]));
+// isometric face drawing: origin + u/v vectors (per texel)
+function face(t,ox,oy,ux,uy,vx,vy,k){for(let v=0;v<16;v++)for(let u=0;u<16;u++){
+  x.setTransform(ux,uy,vx,vy,ox+u*ux+v*vx,oy+u*uy+v*vy);x.fillStyle=sh(t[v][u],k);x.fillRect(0,0,1.04,1.04)}x.setTransform(1,0,0,1,0,0)}
+const W=36/16,H=18/16,D=38/16; // half-width per texel, half-height, side height per texel
+const cx=90,cy=10;
+// glow under block
+const rg=x.createRadialGradient(90,58,8,90,58,70);rg.addColorStop(0,'rgba(255,230,140,.35)');rg.addColorStop(1,'rgba(255,230,140,0)');x.fillStyle=rg;x.fillRect(0,0,S,S);
+// top: from top vertex, u goes right-down, v goes left-down
+face(topT,cx,cy,W,H,-W,H,1);
+// left face: starts at left vertex (cx-36,cy+18); u to front vertex, v downward
+face(side,cx-36,cy+18,W,H,0,D,.78);
+// right face: from front vertex (cx,cy+36), u to right vertex
+face(side,cx,cy+36,W,-H,0,D,.6);
+// crisp edges
+x.strokeStyle='rgba(20,30,10,.55)';x.lineWidth=1;x.beginPath();
+x.moveTo(cx,cy+36.5);x.lineTo(cx,cy+36+38);x.stroke();
+// sparkles
+function spark(sx,sy,col){x.fillStyle=col;x.fillRect(sx,sy-3,1,7);x.fillRect(sx-3,sy,7,1);x.fillStyle='#fff';x.fillRect(sx,sy,1,1)}
+spark(38,24,'#fff3a0');spark(146,52,'#bff6ff');spark(30,78,'#bff6ff');
+// ---- title
+function title(txt,px,py,size,fillTop,fillBot,ext,extCol,ls){
+  x.font=`${size}px px`;x.textBaseline='top';
+  const chars=[...txt];const cw=size+ls;const total=chars.length*cw-ls;let sx=Math.round(px-total/2);
+  const draw=(dx,dy,col)=>{x.fillStyle=col;chars.forEach((ch,i)=>x.fillText(ch,sx+i*cw+dx,py+dy))};
+  // outline
+  for(let d=1;d<=ext;d++)draw(0,d+0,extCol);
+  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1],[-2,0],[2,0],[0,-2]])draw(dx,dy+ext,'#111');
+  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1],[-2,0],[2,0],[0,-2]])draw(dx,dy,'#111');
+  for(let d=ext;d>=1;d--)draw(0,d,extCol);
+  const gr=x.createLinearGradient(0,py,0,py+size);gr.addColorStop(0,fillTop);gr.addColorStop(.5,fillTop);gr.addColorStop(.5,fillBot);gr.addColorStop(1,fillBot);
+  draw(0,0,gr);
+}
+document.fonts.load('24px px').then(()=>{
+  title('我的世界',84,95,24,'#ffffff','#c6c6c6',3,'#4a4a4a',1);
+  // colon as two tiny diamond blocks
+  const colX=84+ (4*25-1)/2+6;
+  for(const yy of [101,113]){x.fillStyle='#111';x.fillRect(colX-1,yy-1,7,7);x.fillStyle='#3fd0d6';x.fillRect(colX,yy,5,5);x.fillStyle='#b8fbff';x.fillRect(colX,yy,2,2);x.fillStyle='#1d8a92';x.fillRect(colX+3,yy+3,2,2)}
+  // banner
+  const by=134,bh=34,bw=104,bx=90-bw/2;
+  x.fillStyle='#111';x.fillRect(bx-14,by+6,16,bh-6);x.fillRect(bx+bw-2,by+6,16,bh-6);
+  x.fillStyle='#7a2b18';x.fillRect(bx-12,by+8,12,bh-10);x.fillRect(bx+bw,by+8,12,bh-10);
+  x.fillStyle='#111';x.fillRect(bx-12,by+bh/2+1,4,4);x.fillRect(bx+bw+8,by+bh/2+1,4,4); // notches
+  x.fillStyle='#111';x.fillRect(bx-2,by-2,bw+4,bh+4);
+  x.fillStyle='#a8401f';x.fillRect(bx,by,bw,bh);x.fillStyle='#c4562a';x.fillRect(bx,by,bw,3);x.fillStyle='#6d2614';x.fillRect(bx,by+bh-3,bw,3);
+  x.fillStyle='rgba(255,210,120,.9)';for(let i=bx+3;i<bx+bw-3;i+=4){x.fillRect(i,by+5,2,1);x.fillRect(i,by+bh-6,2,1)}
+  title('起源',90,by+5,24,'#ffe873','#f0a81c',2,'#6b3a07',12);
+  // small gold sword icons beside 起源 (pixel)
+});
+</script></body></html>
