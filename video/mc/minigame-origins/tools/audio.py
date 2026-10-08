@@ -6,8 +6,10 @@
 输出：data/mix.wav、assets/audio/mix.m4a（EBU R128 响度标准化到 -15 LUFS，用于成片）、mix.mp3（网页预览）
 
 所有声音都由代码合成（正弦/锯齿/噪声 + 简易混响），不含任何采样素材。
-配乐分两套：CINE 里的场景用电影感配乐（钢琴、铺底、低频冲击，由场景 cues 里的 score 提示点驱动），
-其余场景用芯片风 BGM。
+配乐由 script.json 的 "music" 选：
+  cheer  轻快配乐（尤克里里、贝斯、马林巴、钟琴、轻打击），一条不断的 110 BPM 节拍，场景 cues 里的 score 提示点决定每段的编配；
+  cine   电影感配乐（钢琴、铺底、低频冲击），同样由 score 提示点驱动。
+（CINE 之外的场景用芯片风 BGM，现在所有场景都在 CINE 里。）
 """
 import json
 import os
@@ -495,6 +497,218 @@ def score(tl, cues, n):
     return buf
 
 
+# ---------------------------------------------------------------- 轻快配乐（script.json 里 "music": "cheer"）
+# 从头到尾一条不断的 110 BPM 节拍：尤克里里扫弦、圆润的贝斯、马林巴旋律、钟琴、轻打击。
+# 场景 cues 里的 score 提示点只决定“这一段用哪套编配”，换段都落在小节线上，整片听起来是同一首歌。
+CBPM = 110
+C8 = 30 / CBPM                      # 八分音符
+CBAR = 8 * C8                        # 一小节（4/4）
+# 尤克里里（GCEA 高音 G 定弦）四根弦从上往下扫的音，加上贝斯根音
+UKE = {
+    'G': (43, [67, 62, 67, 71]), 'D': (50, [69, 62, 66, 69]), 'Em': (40, [67, 64, 67, 71]), 'C': (48, [67, 60, 64, 72]),
+    'Am': (45, [69, 60, 64, 69]), 'Bm': (47, [71, 62, 66, 71]),
+}
+PROGS = {'A': ['G', 'D', 'Em', 'C'], 'B': ['C', 'G', 'Am', 'D'], 'S': ['Em', 'C', 'G', 'D'], 'T': ['G', 'C', 'G', 'D']}
+# 主旋律（G 大调，配 A 进行，八小节一句；None 是休止）
+TUNE = [
+    [71, None, 74, None, 79, None, 78, 76], [74, None, None, 69, 78, None, 76, 74],
+    [76, None, 79, None, 83, None, 81, 79], [76, None, 74, None, 72, None, 74, None],
+    [71, None, 74, None, 79, None, 81, 83], [81, None, 78, None, 74, None, 76, 78],
+    [79, None, 76, None, 71, None, 74, 76], [72, None, 74, 76, 79, None, None, None],
+]
+# 每套编配各声部的音量（0 = 不出现）
+PROFILES = {
+    'full':    dict(prog='A', uke=1.0, bass=1.0, kick=1.0, snap=1.0, shaker=1.0, tamb=0.7, mel=1.0, glock=0.45, pad=0.0),
+    'open':    dict(prog='A', uke=0.9, bass=1.0, kick=1.0, snap=0.9, shaker=1.0, tamb=0.5, mel=0.5, glock=0.3, pad=0.0),
+    'mid':     dict(prog='A', uke=0.9, bass=0.9, kick=0.8, snap=0.8, shaker=0.8, tamb=0.0, mel=0.0, glock=0.3, pad=0.0),
+    'melody':  dict(prog='A', uke=0.8, bass=0.85, kick=0.6, snap=0.7, shaker=0.7, tamb=0.0, mel=0.85, glock=0.0, pad=0.0),
+    'light':   dict(prog='B', uke=0.75, bass=0.7, kick=0.0, snap=0.55, shaker=0.6, tamb=0.0, mel=0.0, glock=0.25, pad=0.25),
+    'build':   dict(prog='B', uke=0.85, bass=0.85, kick=0.75, snap=0.6, shaker=0.9, tamb=0.0, mel=0.0, glock=0.3, pad=0.0),
+    'soft':    dict(prog='S', uke=0.5, bass=0.5, kick=0.0, snap=0.0, shaker=0.0, tamb=0.0, mel=0.0, glock=0.4, pad=0.7),
+    'sparkle': dict(prog='T', uke=0.0, bass=0.5, kick=0.0, snap=0.0, shaker=0.0, tamb=0.0, mel=0.0, glock=1.0, pad=0.6),
+    'finale':  dict(prog='A', uke=1.0, bass=1.0, kick=1.0, snap=1.0, shaker=1.0, tamb=0.7, mel=1.0, glock=0.7, pad=0.0),
+}
+MOOD_PROFILE = {
+    'open': 'open', 'title': 'sparkle', 'bed': 'light', 'reveal': 'light', 'duel': 'mid', 'shop': 'mid', 'source': 'light',
+    'europe': 'mid', 'germany': 'mid', 'forum': 'light', 'germany2': 'mid', 'egg': 'melody', 'both': 'light',
+    'yc': 'melody', 'decline': 'soft', 'remain': 'light', 'hypixel': 'full', 'hypixel2': 'mid', 'china': 'melody',
+    'bloom': 'full', 'peak': 'full', 'beyond': 'mid', 'question': 'soft', 'chain': 'build', 'outro': 'finale',
+    'lobby': 'mid', 'run': 'full', 'after': 'sparkle',
+}
+_KS = {}
+
+
+def uke_note(m, var):
+    """尤克里里的一根弦：Karplus-Strong，按（音高, 变体）缓存。"""
+    k = (m, var)
+    if k not in _KS:
+        f, n = hz(m), int(1.3 * SR)
+        N = max(2, int(round(SR / f)))
+        r = np.random.default_rng(100 + m * 7 + var)
+        x = np.zeros(n)
+        x[:N] = lp(r.uniform(-1, 1, N), 4200)
+        a = np.zeros(N + 2)
+        a[0], a[N], a[N + 1] = 1.0, -0.4965, -0.4965
+        y = lfilter([1.0], a, x)
+        y = hp(y, 180)
+        _KS[k] = y / (np.abs(y).max() + 1e-9)
+    return _KS[k]
+
+
+def strum(buf, t0, notes, length, vel, up=False, pan=-0.12):
+    """扫一下：下扫从高音 G 弦到 A 弦，上扫反过来、轻一些；下一次扫弦时止音。"""
+    order = notes[::-1] if up else notes
+    for i, m in enumerate(order):
+        x = uke_note(m, (i + (3 if up else 0)) % 4)[:int((length + 0.08) * SR)].copy()
+        nr = min(len(x), int(0.06 * SR))
+        x[len(x) - nr:] *= np.linspace(1, 0, nr)
+        add(buf, t0 + i * (0.009 if up else 0.013), x, vel * (0.7 if up else 1.0) * (0.92 if i else 1.0), pan=pan + 0.06 * i)
+
+
+def bass_note(m, dur):
+    n = int(dur * SR)
+    t = tvec(n)
+    f = hz(m)
+    x = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) + 0.12 * np.sin(6 * np.pi * f * t)
+    return np.tanh(1.6 * x) / np.tanh(1.6) * env(n, 0.006, 0.18, 0.55, 0.06)
+
+
+def marimba(m, dur=1.2):
+    """马林巴：基音 + 4 倍、9.9 倍泛音，泛音衰减快；软槌的一点噪声。"""
+    n = int(dur * SR)
+    t = tvec(n)
+    f = hz(m)
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t * 4.5) + 0.32 * np.sin(2 * np.pi * 3.99 * f * t) * np.exp(-t * 16) \
+        + 0.08 * np.sin(2 * np.pi * 9.9 * f * t) * np.exp(-t * 34)
+    nh = int(0.008 * SR)
+    x[:nh] += bp(noise(nh), 800, 4000) * 0.15
+    return x * fade(n, 0.002, 0.1)
+
+
+def glock(m, dur=2.2):
+    """钟琴：亮、长尾音的金属泛音。"""
+    n = int(dur * SR)
+    t = tvec(n)
+    f = hz(m)
+    x = np.zeros(n)
+    for r_, a_, d_ in ((1, 1.0, 1.6), (2.76, 0.42, 4.0), (5.40, 0.22, 8.0), (8.93, 0.08, 13.0)):
+        if r_ * f < 15000:
+            x += a_ * np.sin(2 * np.pi * r_ * f * t) * np.exp(-t * d_)
+    return x * fade(n, 0.001, 0.2)
+
+
+def snap():
+    """响指 / 拍手：带通噪声 + 一点木头的“哒”。"""
+    n = int(0.16 * SR)
+    t = tvec(n)
+    return 0.8 * bp(noise(n), 1200, 5200) * np.exp(-t * 38) + 0.25 * np.sin(2 * np.pi * 1350 * t) * np.exp(-t * 90)
+
+
+def shaker():
+    n = int(0.06 * SR)
+    t = tvec(n)
+    e = np.minimum(t / 0.012, 1) * np.exp(-np.maximum(t - 0.012, 0) * 70)
+    return hp(noise(n), 5200) * e
+
+
+def tamb():
+    n = int(0.22 * SR)
+    t = tvec(n)
+    return hp(noise(n), 6500) * np.exp(-t * 18) * (1 + 0.6 * np.sin(2 * np.pi * 70 * t))
+
+
+def cheer_score(tl, cues, n):
+    marks = sorted((c for c in cues if c['sfx'] == 'score'), key=lambda c: c['t'])
+    end = tl['duration']
+    last_voice = max(ln['end'] for ln in tl['lines'])
+    # 每个小节用哪套编配：提示点落在小节前半就从这一小节换，落在后半就从下一小节换
+    nbar = int(np.ceil(end / CBAR)) + 1
+    prof, sec_start = [], []
+    for b in range(nbar):
+        tb = b * CBAR
+        cur = [c for c in marks if c['t'] <= tb + CBAR * 0.5]
+        name = cur[-1]['name'] if cur else 'open'
+        prof.append(MOOD_PROFILE.get(name, 'mid'))
+        sec_start.append(sec_start[-1] if b and prof[b] == prof[b - 1] else b)
+    # 最后一句旁白念完后的那个小节线：全体奏一个 G 和弦收尾，之后只剩余音
+    b_end = int(np.ceil((last_voice + 0.2) / CBAR))
+    buf = np.zeros((2, n))
+    K, SN, SH, TB = lp(DRUM['kick'], 700), snap(), shaker(), tamb()
+    for b in range(min(b_end, nbar)):
+        P = PROFILES[prof[b]]
+        tb, k = b * CBAR, b - sec_start[b]
+        prog = PROGS[P['prog']]
+        ch = prog[k % len(prog)]
+        root, notes = UKE[ch]
+        nxt = prog[(k + 1) % len(prog)]
+        if P['uke']:
+            # 扫弦型：下 · 下上 · 上下上（八分音符位置 0 2 3 5 6 7）；soft 段只在一拍、三拍下扫
+            pat = [(0, False), (4, False)] if prof[b] == 'soft' else [(0, False), (2, False), (3, True), (5, True), (6, False), (7, True)]
+            for j, (pos, up) in enumerate(pat):
+                nxt_pos = pat[j + 1][0] if j + 1 < len(pat) else 8
+                strum(buf, tb + pos * C8, notes, (nxt_pos - pos) * C8, 0.2 * P['uke'] * (1.0 if pos in (0, 4) else 0.85), up)
+        if P['bass']:
+            if prof[b] in ('soft', 'sparkle'):
+                add(buf, tb, bass_note(root, CBAR * 0.95), 0.26 * P['bass'])
+            else:
+                nroot = UKE[nxt][0]
+                for pos, m, d in ((0, root, 1.5), (3, root, 0.9), (4, root + 7, 1.5), (6, root + 12 if root < 45 else root - 5, 0.9), (7, nroot + (1 if nroot < root else -1), 0.9)):
+                    add(buf, tb + pos * C8, bass_note(m, d * C8), 0.26 * P['bass'] * (1.0 if pos in (0, 4) else 0.7))
+        if P['kick']:
+            for pos in (0, 4) if prof[b] != 'build' else (0, 2, 4, 6):
+                add(buf, tb + pos * C8, K, 0.34 * P['kick'])
+            if prof[b] in ('full', 'finale', 'open') and k % 2 == 1:
+                add(buf, tb + 7 * C8, K, 0.22 * P['kick'])
+        if P['snap']:
+            for pos in (2, 6):
+                add(buf, tb + pos * C8, SN, 0.15 * P['snap'], pan=0.1)
+        if P['shaker']:
+            for s16 in range(16):
+                add(buf, tb + s16 * C8 / 2, SH, 0.05 * P['shaker'] * (1.0 if s16 % 2 == 0 else 0.55), pan=0.35)
+        if P['tamb']:
+            for pos in (2, 6):
+                add(buf, tb + pos * C8, TB, 0.05 * P['tamb'], pan=-0.3)
+        if P['mel'] and P['prog'] == 'A':
+            for pos, m in enumerate(TUNE[k % 8]):
+                if m is not None:
+                    add(buf, tb + pos * C8, marimba(m), 0.24 * P['mel'], pan=0.15)
+                    if prof[b] == 'finale':
+                        add(buf, tb + pos * C8, glock(m + 12, 1.4), 0.05, pan=0.25)
+        if P['glock']:
+            if prof[b] == 'sparkle':
+                # 十六分音符的分解和弦，像星星闪
+                arp = sorted(set(notes)) + [notes[0] + 12]
+                for s16 in range(16):
+                    add(buf, tb + s16 * C8 / 2, glock(arp[s16 % len(arp)] + 12, 1.6), 0.06 * P['glock'], pan=0.25 * (1 if s16 % 2 else -1))
+            elif k % 2 == 0:
+                for j, m in enumerate(sorted(set(notes))[-2:]):
+                    add(buf, tb + j * 3 * C8, glock(m + 12), 0.07 * P['glock'], pan=0.25)
+        if P['pad']:
+            add(buf, tb, pad([m - 12 for m in sorted(set(notes))], CBAR + 0.6, 1400, 0.25, 0.5), 0.16 * P['pad'])
+        # 进入热闹的段落前一小节的最后两拍：响指连打做个小过门；进入时敲一下镲
+        if b + 1 < nbar and prof[b + 1] in ('full', 'finale', 'open') and prof[b] not in ('full', 'finale', 'open'):
+            for s16 in range(8, 16):
+                add(buf, tb + s16 * C8 / 2, SN, 0.05 + 0.012 * (s16 - 8), pan=0.1)
+        if k == 0 and prof[b] in ('full', 'finale') and b > 0:
+            add(buf, tb, hp(DRUM['crash'], 5000), 0.1, pan=-0.2)
+    # 收尾：G 和弦扫一下 + 贝斯 + 钟琴往上走 + 镲，然后让它自然消失
+    tE = b_end * CBAR
+    if tE < end + 0.5:
+        root, notes = UKE['G']
+        strum(buf, tE, notes, 3.0, 0.22)
+        add(buf, tE, bass_note(root, 2.6), 0.28)
+        add(buf, tE, K, 0.34)
+        add(buf, tE, hp(DRUM['crash'], 5000), 0.12, pan=-0.2)
+        for j, m in enumerate([79, 83, 86, 91]):
+            add(buf, tE + 0.09 * j, glock(m, 2.6), 0.08, pan=-0.2 + 0.15 * j)
+    buf = reverb(buf, rt=1.7, wet=0.2, seed=11)
+    # 片尾淡出（最后 1.2 秒）
+    i1, i0 = int(end * SR), int(max(0, end - 1.2) * SR)
+    buf[:, i0:i1] *= np.linspace(1, 0, i1 - i0)[None, :]
+    buf[:, i1:] = 0
+    return buf
+
+
 # ---------------------------------------------------------------- 音效
 def sweep(f0, f1, dur, kind='sine', curve='exp'):
     n = int(dur * SR)
@@ -673,8 +887,13 @@ def main():
     music = bgm(tl, n)
     rms = lambda x: np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2)) if np.any(np.abs(x) > 1e-4) else 1.0
     music *= 0.11 / (rms(music) + 1e-9)                          # 芯片风 BGM 约 -19 dBFS RMS
-    cine = score(tl, cues, n)
-    music += cine * (0.085 / (rms(cine) + 1e-9))                  # 电影配乐稍轻一些
+    style = json.load(open(os.path.join(epdir, 'script.json'), encoding='utf-8')).get('music', 'cine')
+    if style == 'cheer':
+        cheer = cheer_score(tl, cues, n)
+        music += cheer * (0.085 / (rms(cheer) + 1e-9))
+    else:
+        cine = score(tl, cues, n)
+        music += cine * (0.085 / (rms(cine) + 1e-9))              # 电影配乐稍轻一些
     gain = np.ones(n)
     ons = sorted(c['t'] for c in cues if c['sfx'] == 'music_on')
     for t0 in sorted(c['t'] for c in cues if c['sfx'] == 'music_off'):
@@ -684,8 +903,14 @@ def main():
         gain[a:b] = 0
         gain[max(0, a - f):a] = np.linspace(1, 0, a - max(0, a - f))
     music *= gain[None, :]
-    duck = 1 - 0.62 * speech_env(voice)
-    music *= duck[None, :]
+    se = speech_env(voice)
+    if style == 'cheer':
+        # 轻快配乐比较满：人声频段（250 Hz–4 kHz）压得最狠，低频的鼓和贝斯、高频的沙锤少压一点，节奏不断
+        for ch in range(2):
+            lo, hi = lp(music[ch], 250), hp(music[ch], 4000)
+            music[ch] = lo * (1 - 0.72 * se) + (music[ch] - lo - hi) * (1 - 0.92 * se) + hi * (1 - 0.8 * se)
+    else:
+        music *= (1 - 0.62 * se)[None, :]
 
     fx = np.zeros((2, n))
     cache = {}

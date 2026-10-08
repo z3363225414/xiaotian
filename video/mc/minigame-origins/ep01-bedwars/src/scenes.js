@@ -8,7 +8,7 @@ import { makePlayer, makeVillager, makeBed, makeSmoothBed, Bursts, makeGlow, mak
 import { blockMesh, itemMesh, voxelMaterials } from './voxel.js';
 import * as O from './overlay.js';
 import * as HUD from './hud.js';
-import { once, peek, project, at, popper, dateline, pin, quoteCard } from './kit.js';
+import { once, peek, project, at, popper, shake, dateline, pin, quoteCard } from './kit.js';
 
 export const SCENES = {};
 
@@ -26,13 +26,13 @@ function lantern(st, x, y, z, o = {}) {
 // 烛火一样的轻微闪动
 const candle = (t, i) => 0.9 + 0.1 * Math.sin(t * 13 + i * 2.1) * Math.sin(t * 7.3 + i);
 
-// =================================================================== 0. 冷开场
-// 镜头一：深夜的主城广场，人还很多 → “突然”，灯一盏盏灭，玩家一个个退出 → 断开连接
-// 镜头二：黄昏逆光，有人冲过桥去拆床（第三人称跟拍）→ 床碎、慢动作，“起床战争”
-// 镜头三：时间定格，画面褪色；这个名字被划掉，露出更早的名字
+// =================================================================== 0. 冷开场：白天的一局起床战争
+// 镜头一“搭路”：蓝队的人从中岛往红队岛一格一格搭羊毛（侧前方低机位跟拍）
+// 镜头二“冲家”：跳上红队岛冲向床（从床后面看他冲过来）
+// 镜头三“拆床”：近景，几镐下去床碎了；屏幕中间弹出“床被拆了！”，右边记分板上红队的 ✔ 变成剩下的人数
+// 镜头四：拉到高空俯瞰四座岛，讲规则（床在能复活、床没了只剩一条命）→ 片名 → 抛出问题
+// （下面夜里的主城广场 plazaWorld 是 YC 那一段用的）
 const CROWD = ['steve', 'alex', 'steve', 'steve_hoodie', 'alex', 'steve', 'steve_white', 'steve_red', 'alex_blue', 'steve', 'steve_suit', 'alex'];
-const NAMES = ['小鱼干', 'Mango_Q', 'xiaoyu233', '阿木', 'TNT_King', '北辰', 'qwq_233', 'MoonCake', '不吃香菜', 'Lucky_7', '豆腐脑', 'zzz_sleep',
-  'Kevin2003', '七月', 'Cube_Lin', '一只喵', 'Ayu', '老王', 'Sugar_', 'Steve_08', '咕咕', 'Rain_', '落叶', 'Oreo_'];
 
 // 细木灯柱（比整格方块秀气）；返回柱顶高度
 const POST_MAT = new THREE.MeshLambertMaterial({ color: '#3a2b1e' });
@@ -81,170 +81,178 @@ function plazaWorld() {
     return { st, lamps, crowd, spots, motes, mists, order };
   });
 }
-function duskWorld() {
-  return once('dusk', () => {
-    const st = new Stage({ preset: 'cine_dusk', focus: [0.5, 0, 5], shadowSpan: 16, clouds: false });
+// 四支队伍：岛的位置、床（中心 x, z, 朝向）。床占两格，跟方块网格对齐
+const TEAMS = [
+  { id: 'red', name: '红队', css: '#ff5555', x: 0, z: -16, bed: [1, -15.5, 0], skin: 'alex' },
+  { id: 'blue', name: '蓝队', css: '#5555ff', x: 16, z: 0, bed: [16.5, 1, Math.PI / 2], skin: 'steve_hoodie' },
+  { id: 'green', name: '绿队', css: '#55ff55', x: 0, z: 16, bed: [1, 16.5, Math.PI], skin: 'steve_white' },
+  { id: 'yellow', name: '黄队', css: '#ffff55', x: -16, z: 0, bed: [-15.5, 1, -Math.PI / 2], skin: 'alex_blue' },
+];
+const STAND_Z = -14.05;                                   // 拆床的人站的位置（红队床的正前方）
+function arenaWorld() {
+  return once('arena', () => {
+    const st = new Stage({ preset: 'cine_day', focus: [0.5, 0, -9], shadowSpan: 24 });
     const v = new Voxels();
-    island(v, 0.5, 0, 0.5, 5, 310);                       // 红队岛
-    island(v, 0.5, 0, 21.5, 4.4, 311);                    // 出发的岛
-    island(v, -15.5, -1, 4.5, 3.6, 312); island(v, 16.5, 1, 9.5, 3.4, 313);
-    island(v, 4.5, -3, -26.5, 7, 314); island(v, -24.5, 2, -44.5, 6, 315); island(v, 22.5, -5, -60.5, 8, 316);
-    tree(v, -16, 0, 4, 319, 4); tree(v, 6, -2, -27, 320, 5);
-    for (let z = 4; z <= 18; z++) if (!v.get(0, 0, z)) v.set(0, 0, z, 'wool_blue');   // 搭好的桥
+    island(v, 0.5, 0, 0.5, 5.2, 600);                                                   // 中岛
+    TEAMS.forEach((tm, i) => island(v, tm.x + 0.5, 0, tm.z + 0.5, 4.4, 601 + i));
+    const dias = [[-11, -11], [11, -11], [11, 11], [-11, 11]];
+    dias.forEach(([x, z], i) => { island(v, x + 0.5, 1, z + 0.5, 2.2, 610 + i); v.set(x, 2, z, 'diamond'); });
+    v.set(-1, 1, 1, 'emerald'); v.set(2, 1, 0, 'emerald');
+    // 床下面一块队伍颜色的羊毛地，岛后面一个铁块当锻炉
+    const forge = TEAMS.map(tm => {
+      const [bx, bz, ry] = tm.bed, alongX = Math.abs(Math.sin(ry)) < 0.5;
+      const cx = Math.floor(bx), cz = Math.floor(bz);
+      for (let a = -1; a <= 2; a++) for (let b = -1; b <= 1; b++) {
+        const [x, z] = alongX ? [a, cz + b] : [cx + b, a];
+        if (v.get(x, 0, z)) v.set(x, 0, z, 'wool_' + tm.id);
+      }
+      const fx = tm.x + Math.sign(tm.x) * 3, fz = tm.z + Math.sign(tm.z) * 3;
+      if (tm.id !== 'red') v.set(fx, 1, fz, 'iron');      // 红队的锻炉单独做成模型：封面机位就在它旁边，要藏起来
+      return [fx + 0.5, fz + 0.5];
+    });
+    const redForge = blockMesh('iron', 1); redForge.position.set(forge[0][0], 1.5, forge[0][1]); st.add(redForge);
+    // 中岛到红队岛之间的那条路：先算出两头的边，路上的羊毛单独做成模型，开场时一格一格放下
+    let z0 = 0; while (v.get(0, 0, z0 - 1)) z0--;
+    let z1 = -16; while (v.get(0, 0, z1 + 1)) z1++;
     st.add(buildVoxelMesh(v));
-    // 床边这棵树单独成一个网格：封面要把它藏起来（否则树冠会压在画面左上角）
-    const near = buildVoxelMesh(tree(new Voxels(), 3, 1, -3, 317, 4)); st.add(near);
-    // 只留草丛，不要花（画面更克制）
-    st.add(decoMesh([...scatterDeco(v, 0.5, 0.5, 5, 321, 0.22, (x, z) => (Math.abs(x) < 2.5 && z > -1 && z < 4) || z < -1), ...scatterDeco(v, 0.5, 21.5, 4.4, 322, 0.16, (x) => Math.abs(x) < 1.5)].filter(d => d[3] === 0)));
-    const bed = makeBed('red'); at(bed, 0.5, 1, 0.6, 0); st.add(bed);
-    const runner = makePlayer({ classic: 'steve', armor: 'blue' }); runner.hold(itemMesh('pickaxe', 'pickaxe_diamond', 0.62)); st.add(runner);
-    const guard = makePlayer({ classic: 'alex', armor: 'red' }); at(guard, -3.1, 1, 1.6, 1.3); st.add(guard);
+    st.add(decoMesh([...scatterDeco(v, 0.5, 0.5, 5.2, 620, 0.12, (x, z) => Math.abs(x - 0.5) < 1.6 && z < -1),
+      ...TEAMS.flatMap((tm, i) => scatterDeco(v, tm.x + 0.5, tm.z + 0.5, 4.4, 621 + i, 0.12, (x, z) => Math.hypot(x - tm.bed[0], z - tm.bed[1]) < 2.6 || (tm.id === 'red' && Math.abs(x - 0.5) < 1.8)))].filter(d => d[3] === 0)));
+    const blocks = [];
+    for (let z = z0 - 1; z > z1; z--) { const m = blockMesh('wool_blue', 1); m.position.set(0.5, 0.5, z + 0.5); m.visible = false; st.add(m); blocks.push(m); }
+    const beds = TEAMS.map(tm => { const b = makeBed(tm.id); at(b, tm.bed[0], 1, tm.bed[1], tm.bed[2]); st.add(b); return b; });
+    // 守家的人：红队的站在床边，其他三队的站在自家床前看着中岛
+    const guards = TEAMS.map((tm, i) => {
+      const p = makePlayer({ classic: tm.skin, armor: tm.id });
+      const [x, z] = i === 0 ? [3.1, -16.4] : [tm.bed[0] - Math.sign(tm.x) * 1.8 + (tm.x ? 0 : 1.6), tm.bed[1] - Math.sign(tm.z) * 1.8 + (tm.z ? 0 : 1.6)];
+      at(p, x, 1, z, i === 0 ? -0.9 : Math.atan2(-x, -z)); st.add(p); return p;
+    });
+    const runner = makePlayer({ classic: 'steve', armor: 'blue' }); st.add(runner);
+    const wool = blockMesh('wool_blue', 0.3), pick = itemMesh('pickaxe', 'pickaxe_diamond', 0.62);
     const fx = new Bursts(300); st.add(fx.mesh);
-    const motes = new Motes(200, [[-6, 0.8, -4], [7, 5, 16]], { color: '#ffc890', size: 0.045, opacity: 0.5, seed: 9 }); st.add(motes);
-    const mists = [mistLayer({ y: -8, color: '#c98a66', opacity: 0.5 }), mistLayer({ y: -14, color: '#4f3644', opacity: 0.85, repeat: 3, speed: 0.002 })];
+    const pops = [
+      ...forge.map(([x, z]) => popper(st, 'ingot', 'ingot_iron', x, 1.9, z, 2, 0.42)),
+      ...dias.map(([x, z]) => popper(st, 'gem', 'gem_diamond', x + 0.5, 2.9, z + 0.5, 2, 0.5)),
+      popper(st, 'gem', 'gem_emerald', -0.5, 1.9, 1.5, 2, 0.5), popper(st, 'gem', 'gem_emerald', 2.5, 1.9, 0.5, 2, 0.5),
+    ];
+    const mists = [mistLayer({ y: -9, color: '#ffffff', opacity: 0.2 }), mistLayer({ y: -16, color: '#7fb0ea', opacity: 0.6, repeat: 3, speed: 0.002 })];
     mists.forEach(m => st.add(m));
-    return { st, bed, runner, guard, fx, motes, mists, near };
+    return { st, beds, guards, runner, wool, pick, fx, pops, mists, redForge, bridge: { blocks, z0, z1 } };
   });
 }
-// 冷开场时间轴（都从旁白推出来）
+// 冷开场时间轴（都从旁白推出来）：“搭路”从片头开始，“冲家”“拆床”两个词各切一刀，C01 念完床碎
 function coldT() {
-  const c2 = L('C02');
-  const tOff = wordTime('C01', '突然'), tDc = wordTime('C01', '关服') + 0.12;
-  const tRun0 = c2.start - 0.08, tBreak = wordTime('C02', '起床战争') - 0.05;
-  const tArrive = tRun0 + 0.58 * (tBreak - tRun0);       // 冲到对岸，切近景
-  return { tOff, tDc, tRun0, tArrive, tMine0: tArrive + 0.1, tBreak, tC3: L('C03').start - 0.1 };
+  return {
+    tCh: wordTime('C01', '冲家') - 0.06, tCc: wordTime('C01', '拆床') + 0.12, tBreak: L('C01').end + 0.12,   // “拆床”在音频里比按字数估的晚 0.18 秒
+    tWide: L('C02').start - 0.12, tTitle: L('C03').start - 0.05, tAsk: wordTime('C04', '谁发明'), tOld: wordTime('C04', '最早'),
+  };
 }
-// 床碎后先正常炸开 0.12 秒，再进入慢动作（0.2 倍速），C03 开始时彻底定格
-function slowT(T, t) {
-  const b = T.tBreak + 0.12, sl = x => (x < b ? x : b + (x - b) * 0.2);
-  return Math.min(sl(t), sl(T.tC3));
+// 冲家的人在哪：从中岛边上一路搭到红队岛（匀速）→ 跳上岛冲到床前
+function runnerZ(T, B, t) {
+  const zA = B.z0 + 0.5, zB = B.z1 + 1.25;
+  if (t < T.tCh) return lerp(zA, zB, t / T.tCh);
+  return lerp(zB, STAND_Z, E.outCubic(clamp((t - T.tCh) / (T.tCc - T.tCh + 0.06))));
 }
-// 第 i 个人退出的时间、第 i 盏灯熄灭的时间
-const leaveT = (T, i) => T.tOff + 0.04 + hash(i * 7 + 3) * (T.tDc - T.tOff - 0.12);
-const outT = (T, i) => T.tOff + (i / 9) * (T.tDc - T.tOff) * 0.9 + 0.02;
-// 近景机位：从床后面贴着地面往上看他（低角度，夕阳正打在他脸上），定格后绕着床慢慢转
-function closeCam(T, t) {
-  const kc = E.inOutSine(prog(Math.min(t, T.tC3), T.tArrive, 4.5));
-  const p = [lerp(-1.3, -1.0, kc), lerp(1.3, 1.4, kc), lerp(-4.8, -4.0, kc)];
-  const c = [0.6, 1.0, 0.9];
-  const k3 = E.inOutSine(prog(t, T.tC3, 4.4)), a = -0.45 * k3, s = 1 + 0.12 * k3;
-  const dx = (p[0] - c[0]) * s, dz = (p[2] - c[2]) * s;
-  const pos = [c[0] + dx * Math.cos(a) - dz * Math.sin(a), p[1] + 0.3 * k3, c[2] + dx * Math.sin(a) + dz * Math.cos(a)];
-  return [pos, [lerp(0.7, 0.6, k3), 1.75, lerp(2.8, 1.6, k3)]];
-}
+// 第 i 格羊毛什么时候放下：人走到离这一格边缘 0.6 格的时候
+const placeT = (T, B, i) => T.tCh * (i - 0.1) / (B.z0 + 0.5 - (B.z1 + 1.25));
 
 SCENES.cold = {
   trans: 'cut',
-  cuts() { const T = coldT(); return [T.tDc, L('C02').start - 0.08, T.tArrive]; },
+  cuts() { const T = coldT(); return [T.tCh, T.tCc, T.tWide]; },
   cues() {
-    const T = coldT(), c = [{ t: 0, sfx: 'score', name: 'lobby' }];
-    for (let i = 0; i < 9; i++) c.push({ t: outT(T, i), sfx: 'snuff' });
-    c.push({ t: T.tOff, sfx: 'tapestop', dur: T.tDc - T.tOff }, { t: T.tDc - 0.04, sfx: 'music_off' }, { t: T.tDc, sfx: 'off' });
-    c.push({ t: L('C02').start - 0.12, sfx: 'music_on' }, { t: L('C02').start - 0.1, sfx: 'score', name: 'run' });
-    for (let k = 0; T.tRun0 + k * 0.17 < T.tArrive; k++) c.push({ t: T.tRun0 + k * 0.17, sfx: 'step' });
-    for (let k = 0; T.tMine0 + k * 0.25 < T.tBreak - 0.08; k++) c.push({ t: T.tMine0 + k * 0.25 + 0.1, sfx: 'hit' });
-    c.push({ t: T.tBreak - 1.8, sfx: 'riser', dur: 1.8 }, { t: T.tBreak, sfx: 'break' }, { t: T.tBreak, sfx: 'braam' }, { t: T.tBreak, sfx: 'score', name: 'after' });
-    c.push({ t: wordTime('C03', '最早'), sfx: 'rewind' });
+    const T = coldT(), B = arenaWorld().bridge;
+    const c = [{ t: 0, sfx: 'score', name: 'open' }];
+    B.blocks.forEach((m, i) => { const tp = placeT(T, B, i); if (tp > 0.02) c.push({ t: tp, sfx: 'place' }); });
+    for (let k = 0; T.tCh + 0.1 + k * 0.13 < T.tCc; k++) c.push({ t: T.tCh + 0.1 + k * 0.13, sfx: 'step' });
+    for (let k = 0; T.tCc + 0.1 + k * 0.22 < T.tBreak - 0.06; k++) c.push({ t: T.tCc + 0.1 + k * 0.22, sfx: 'hit' });
+    c.push({ t: T.tBreak, sfx: 'break' }, { t: T.tBreak + 0.05, sfx: 'coin' }, { t: T.tWide, sfx: 'whoosh' });
+    c.push({ t: T.tTitle + 0.05, sfx: 'swell' }, { t: T.tAsk, sfx: 'pop' }, { t: T.tOld + 0.2, sfx: 'pluck' }, { t: T.tOld + 0.42, sfx: 'pluck' });
     return c;
   },
   frame(t, s) {
-    const T = coldT();
-    if (t < L('C02').start - 0.08) {
-      // 广场：贴着地面往中间慢慢推（长焦、轻微手持晃动）
-      const S = plazaWorld(), st = S.st;
-      S.motes.update(t); S.mists.forEach(m => m.update(t));
-      S.lamps.forEach((l, i) => {
-        const t0 = outT(T, i);
-        const fl = t > t0 - 0.16 && t < t0 ? (hash(Math.floor(t * 30) + i * 13) > 0.5 ? 1 : 0.15) : 1;
-        l.set(t < t0 ? candle(t, i) * fl : 0);
-      });
-      S.crowd.update(t, i => (t < leaveT(T, i) ? 1 : 0), 0);
-      if (S.bedY) S.bedY.group.visible = false;
-      // 从广场外面略高处慢慢推进、降下来
-      const k = E.inOutSine(prog(t, 0, T.tDc));
-      st.look([lerp(3.4, 2.2, k) + Math.sin(t * 0.6) * 0.04, lerp(6.6, 4.3, k) + Math.sin(t * 0.83 + 1) * 0.03, lerp(31, 20, k)], [0.5, lerp(1.0, 1.7, k), lerp(-1, 0.5, k)], 28);
-      return st;
+    const T = coldT(), S = arenaWorld(), st = S.st, B = S.bridge;
+    S.mists.forEach(m => m.update(t)); S.pops.forEach(p => p.update(t, 1.3, true));
+    // 路上的羊毛：放下的一瞬间从 0.7 倍弹到 1 倍
+    B.blocks.forEach((m, i) => { const k = prog(t, placeT(T, B, i), 0.09); m.visible = k > 0; m.scale.setScalar(0.7 + 0.3 * E.outBack(k)); });
+    // 红队的床：挖的时候出裂纹，碎了就消失，炸出碎块
+    const bed = S.beds[0], [bx, bz] = TEAMS[0].bed;
+    bed.group.visible = t < T.tBreak;
+    bed.setCrack(clamp((t - T.tCc) / (T.tBreak - T.tCc)));
+    if (!S.burst) { S.fx.add(T.tBreak, [bx, 1.35, bz], { n: 150, speed: 4.2, gravity: 12, size: 0.085, up: 0.6, upVar: 0.9, colors: ['#b8433b', '#9a332d', '#e3e1da', '#a8834f', '#7a5a36'], seed: 31, life: 2.2 }); S.burst = true; }
+    S.fx.update(t);
+    // 守家的人：红队那个一直盯着冲过来的人，床碎了低头看
+    S.guards.forEach((p, i) => p.pose({ look: i === 0 ? [t < T.tBreak ? 0.25 : 0.1, t < T.tBreak ? 0 : 0.45] : [Math.sin(t * 0.8 + i) * 0.35, 0] }));
+    // 冲家的人：搭路（手里拿羊毛）→ 跳上岛冲刺（换镐子）→ 挖床 → 床碎，回头看一眼
+    const P = S.runner, z = runnerZ(T, B, t);
+    if (t < T.tCh) {
+      P.hold(S.wool); at(P, 0.5, 1, z, Math.PI);
+      P.pose({ walk: t * 9, walkAmt: 0.55, lean: 0.12, look: [0, 0.4] });
+    } else if (t < T.tCc) {
+      const u = prog(t, T.tCh, T.tCc - T.tCh);
+      P.hold(S.pick); at(P, 0.5, 1 + Math.sin(Math.PI * clamp(u / 0.4)) * 0.42, z, Math.PI);
+      P.pose({ walk: t * 15, walkAmt: 1.1, lean: 0.2, look: [0, 0.1] });
+    } else if (t < T.tBreak + 0.12) {
+      P.hold(S.pick); at(P, 0.5, 1, STAND_Z, Math.PI);
+      P.pose({ swing: ((t - T.tCc) / 0.22) % 1, look: [0, 0.45] });
+    } else {
+      P.hold(S.pick); at(P, 0.5, 1, STAND_Z, Math.PI);
+      P.pose({ look: [0.35 * E.inOutSine(prog(t, T.tBreak + 0.2, 0.5)), 0.2] });
     }
-    const S = duskWorld(), st = S.st;
-    const tt = slowT(T, t);
-    S.motes.update(tt); S.mists.forEach(m => m.update(tt));
-    if (!S.burst) { S.fx.add(T.tBreak, [0.5, 1.4, 0.7], { n: 150, speed: 4.4, gravity: 12, size: 0.085, up: 0.6, upVar: 0.9, colors: ['#b8433b', '#9a332d', '#e3e1da', '#a8834f', '#7a5a36'], seed: 31, life: 2.4 }); S.burst = true; }
-    S.fx.update(tt);
-    S.guard.group.visible = true;
-    S.guard.pose({ look: [tt > T.tBreak ? 0.5 : 0.1, 0.1] });
-    if (t < T.tArrive) {
-      // 跟拍：在桥右侧略低的位置，长焦，人物逆光
-      const zp = lerp(17.6, 2.6, clamp((t - T.tRun0) / (T.tArrive - T.tRun0 + 0.3)));
-      at(S.runner, 0.5, 1, zp, Math.PI);
-      S.runner.pose({ walk: t * 13, walkAmt: 1.1, lean: 0.16, look: [0, 0.05] });
-      S.bed.group.visible = true; S.bed.setCrack(0);
-      // 从他身后斜上方跟着跑：桥是一条引向对岸的线，太阳压在对岸后面
-      st.look([3.4 + Math.sin(t * 1.3) * 0.05, 2.6 + Math.sin(t * 9) * 0.015, zp + 11], [0.5, 1.2, zp - 6], 30);
-      return st;
+    if (t < T.tCh) {
+      // 镜头一：在桥的侧前方跟着他往前走，全身入画；身后是中岛，脚下是云海
+      st.look([5.3 + Math.sin(t * 1.3) * 0.05, 2.15 + Math.sin(t * 2.1) * 0.02, z - 3.4], [0.5, 1.8, z + 0.3], 36);
+    } else if (t < T.tCc) {
+      // 镜头二：从红队的床后面看他冲过来（镜头慢慢往前推）
+      const k = prog(t, T.tCh, T.tCc - T.tCh);
+      st.look([lerp(-2.3, -2.0, k), 2.2, lerp(-19.6, -19.0, k)], [0.7, 1.55, -12.4], 36);
+    } else if (t < T.tWide) {
+      // 镜头三：近景；床碎的那一下镜头震一下
+      const k = E.inOutSine(prog(t, T.tCc, T.tWide - T.tCc));
+      st.look([lerp(4.8, 4.4, k), 2.9, lerp(-11.0, -11.4, k)], [0.6, 2.0, -14.9], 34);
+      shake(st, t, T.tBreak, 0.09, 0.35);
+    } else {
+      // 镜头四：从碎掉的床边往后、往上拉，一直拉到能看见整张四队地图；念到片名时镜头抬一点，上面留给片名
+      const k = E.inOutSine(prog(t, T.tWide, T.tTitle - T.tWide + 0.8));
+      const k2 = E.inOutSine(prog(t, T.tTitle - 0.4, s.end - T.tTitle + 0.4));
+      st.look([lerp(5, 13, k) + 2 * k2, lerp(6.5, 21, k) + 4 * k2, lerp(-26, -37, k) + 1 * k2], [lerp(0.8, 0, k), lerp(1.0, -1, k) + 5 * k2, lerp(-15, -3, k) + 3 * k2], 40);
     }
-    // 近景：过肩看着他挖床
-    at(S.runner, 0.5, 1, 2.6, Math.PI);
-    const sw = tt >= T.tMine0 && tt < T.tBreak + 0.3 ? ((tt - T.tMine0) / 0.25) % 1 : null;
-    S.runner.pose({ swing: sw, look: [0, 0.45] });
-    S.bed.group.visible = tt < T.tBreak;
-    S.bed.setCrack(clamp((tt - T.tMine0) / (T.tBreak - T.tMine0)));
-    const [p, c] = closeCam(T, t);
-    st.look(p, c, 34);
     return st;
   },
-  look(t) {
-    const T = coldT();
-    if (t >= T.tDc && t < L('C02').start - 0.08) return 'brightness(0)';
-    // 定格：慢慢褪成旧照片的颜色
-    const k = prog(t, T.tC3, 0.6);
-    return k > 0 ? `grayscale(${(0.8 * k).toFixed(3)}) sepia(${(0.22 * k).toFixed(3)}) brightness(${(1 - 0.18 * k).toFixed(3)})` : '';
-  },
-  glow: 0.24,
-  label() { return { right: '示意画面' }; },
+  look() { return 'saturate(1.2) brightness(1.02)'; },
+  glow: 0.18,
+  // 记分板上已经写了“示意画面”，它在的时候黑边上就不重复了
+  label(t) { const T = coldT(); return t < T.tCh || t > T.tTitle + 0.3 ? { right: '示意画面' } : null; },
   overlay(g, t, s, stage) {
     const T = coldT();
-    if (t < L('C02').start - 0.08) {
-      if (t >= T.tDc) { HUD.disconnect(g, t, T.tDc, '服务器已关闭'); return; }
-      const S = plazaWorld();
-      // 玩家头顶的名字（离镜头近的那些）
-      const cam = stage.camera.position;
-      const near = S.spots.map((p, i) => [i, Math.hypot(p[0] - cam.x, p[2] - cam.z)]).sort((a, b) => a[1] - b[1]).slice(0, 9);
-      g.save();
-      for (const [i, d] of near) {
-        if (t >= leaveT(T, i)) continue;
-        const [x, y, z] = S.spots[i];
-        const [sx, sy] = project(stage, x, y + 2.15, z);
-        if (sy < 160 || sy > 920 || sx < 40 || sx > W - 40) continue;
-        const size = clamp(340 / d, 13, 22), name = NAMES[i % NAMES.length];
-        g.font = `${Math.round(size)}px ${O.FONT.pixel}`;
-        const w = g.measureText(name).width;
-        g.globalAlpha = 0.85 * clamp((24 - d) / 6);
-        g.fillStyle = 'rgba(0,0,0,0.32)'; g.fillRect(sx - w / 2 - size * 0.2, sy - size * 1.02, w + size * 0.4, size * 1.2);
-        g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(name, sx, sy);
-      }
+    // 记分板：冲家的时候出现；红队床碎以后，✔ 变成剩下的人数
+    const aSb = env(t, T.tCh, T.tTitle + 0.3, 0.25, 0.5);
+    if (aSb > 0) HUD.scoreboard(g, '起床战争', TEAMS.map((tm, i) => ({ name: tm.name, color: tm.css, state: i === 0 && t >= T.tBreak ? 1 : 'yes' })), [], { alpha: aSb });
+    // 床碎：屏幕中间弹出标题（后面垫一层暗，碎块里也看得清）
+    O.scrim(g, W / 2, H * 0.42 + 10, 560, 150, 0.75 * env(t, T.tBreak, T.tWide + 0.15, 0.15, 0.4));
+    HUD.title(g, t, T.tBreak + 0.04, T.tWide + 0.15, '床被拆了！', '红队无法再复活', { size: 84 });
+    // 俯瞰：蓝队“床还在”，红队“床没了”
+    if (t >= T.tWide && t < T.tTitle + 0.8) {
+      const tNo = wordTime('C02', '床没了');
+      const [gx, gy] = project(stage, TEAMS[1].bed[0], 1.7, TEAMS[1].bed[1]);
+      pin(g, t, T.tWide + 0.3, T.tTitle + 0.2, gx, gy, '床还在', '死了能复活', { dx: 130, dy: -100, len: 190, size: 36 });
+      const [rx, ry] = project(stage, TEAMS[0].bed[0], 1.5, TEAMS[0].bed[1]);
+      pin(g, t, tNo, T.tTitle + 0.4, rx, ry, '床没了', '只剩最后一条命', { dx: -150, dy: -110, len: 230, size: 36 });
+    }
+    // 片名
+    const y = 450;
+    O.scrim(g, W / 2, y + 40, 760, 250, 0.7 * env(t, T.tTitle, s.end + 1, 0.6, 0.3));
+    O.filmText(g, t, T.tTitle + 0.05, s.end + 1, '起床战争', W / 2, y, { size: 150, weight: 900, spacing: 14, spread: 30, fin: 0.7 });
+    O.kicker(g, 'BED WARS', W / 2, y + 70, env(t, T.tTitle + 0.35, s.end + 1, 0.5, 0.3), { size: 28, spacing: 18, color: O.COL.bone });
+    // C04：“谁发明的？”弹出一个问号；“最早叫什么？”浮出两个更早的名字
+    const kQ = E.outBack(prog(t, T.tAsk, 0.35));
+    if (kQ > 0) {
+      g.save(); g.globalAlpha = clamp(prog(t, T.tAsk, 0.12));
+      g.translate(W / 2 + 395, y - 8); g.scale(kQ, kQ);
+      O.txt(g, '？', 0, 0, { size: 150, family: O.FONT.serif, weight: 900, color: O.COL.brass, align: 'center' });
       g.restore();
-      // 聊天栏：一条接一条的“退出了游戏”
-      const msgs = S.order.slice(0, 18).map(i => ({ t: leaveT(T, i), parts: [[NAMES[i % NAMES.length] + '退出了游戏', '#ffff55']], life: 30 }));
-      HUD.chat(g, t, msgs.filter(m => t >= m.t).slice(-6), { bottom: 912, size: 28, width: 620 });
-      O.scrim(g, W / 2, 360, 620, 170, 0.8 * env(t, 0.3, 3.3, 1.0, 0.7));
-      O.filmText(g, t, 0.3, 3.3, '2016', W / 2, 400, { size: 168, weight: 600, spacing: 34, spread: 40, alpha: 0.92, fin: 1.0, fout: 0.7 });
-      return;
     }
-    // 床碎：片名一样的“起床战争”
-    const tw = T.tBreak + 0.08, y = 512;
-    O.scrim(g, W / 2, y + 40, 760, 260, env(t, tw, s.end + 1, 0.8, 0.3));
-    O.filmText(g, t, tw, s.end + 1, '起床战争', W / 2, y, { size: 150, weight: 900, spacing: 14, spread: 30, fin: 0.8, glow: 'rgba(255,190,120,0.35)', glowBlur: 40 });
-    O.kicker(g, 'BED WARS', W / 2, y + 66, env(t, tw + 0.35, s.end + 1, 0.6, 0.3), { size: 24, spacing: 18 });
-    // C03：“最早也不叫这个名字”——划掉，后面浮出更早的名字
-    const t1 = wordTime('C03', '最早');
-    const kS = E.inOutCubic(prog(t, t1, 0.55));
-    if (kS > 0) {
-      O.setFont(g, 150, O.FONT.serif, 900);
-      const w = g.measureText('起床战争').width + 14 * 4 + 40;
-      g.save(); g.fillStyle = 'rgba(239,234,224,0.9)'; g.fillRect(W / 2 - w / 2, y - 52, w * kS, 3); g.restore();
-    }
-    O.filmText(g, t, t1 + 0.45, s.end + 1, 'Rush', W / 2 - 200, 690, { size: 58, weight: 600, spacing: 6, spread: 12, alpha: 0.72, fin: 0.7 });
-    O.filmText(g, t, t1 + 0.8, s.end + 1, 'BedWars', W / 2 + 200, 690, { size: 58, weight: 600, spacing: 6, spread: 12, alpha: 0.72, fin: 0.7 });
+    O.scrim(g, W / 2, 640, 560, 110, 0.6 * env(t, T.tOld + 0.1, s.end + 1, 0.5, 0.3));
+    O.filmText(g, t, T.tOld + 0.2, s.end + 1, 'Rush？', W / 2 - 190, 650, { size: 60, weight: 600, spacing: 4, spread: 10, alpha: 0.92, fin: 0.45 });
+    O.filmText(g, t, T.tOld + 0.42, s.end + 1, 'BedWars？', W / 2 + 190, 650, { size: 60, weight: 600, spacing: 4, spread: 10, alpha: 0.92, fin: 0.45 });
   },
 };
 
@@ -1297,22 +1305,48 @@ SCENES.ending = {
 };
 
 // B 站封面（16:9 不加黑边）：黄昏里史蒂夫一镐子下去、床炸开的那一刻，左边压暗写大字
+// 封面都取冷开场里挖床的那一刻：床还在、裂纹已经很深，镐子举在半空；从红队的床后面看（守床的人看到的样子）
+// （镜头就是守床的人的眼睛，所以红队那个人和他身后的锻炉都不入画）
+const coverFrame = () => {
+  const T = coldT(), st = SCENES.cold.frame(T.tBreak - 0.1, TL.scenes[0]), S = arenaWorld();
+  S.redForge.visible = false; S.guards[0].group.visible = false;
+  return st;
+};
+// 16:9：左边放字，人和床在右边
 SCENES.__cover = {
   bars: () => 0,
-  glow: 0.24,
+  glow: 0.18,
+  look() { return 'saturate(1.2) brightness(1.02)'; },
   frame() {
-    const T = coldT(), st = SCENES.cold.frame(T.tBreak - 0.12, TL.scenes[0]);
-    duskWorld().guard.group.visible = false;
-    duskWorld().near.visible = false;
-    st.look([1.4, 1.45, -5.3], [2.84, 1.68, 3.48], 38);
+    const st = coverFrame();
+    st.look([-0.6, 1.65, -19.9], [2.7, 2.35, -14.0], 38);
     return st;
   },
   overlay(g) {
     const gr = g.createLinearGradient(0, 0, W * 0.72, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,0.72)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, 'rgba(6,12,24,0.78)'); gr.addColorStop(0.6, 'rgba(6,12,24,0.4)'); gr.addColorStop(1, 'rgba(6,12,24,0)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     O.kicker(g, '我的世界小游戏起源 · 第一期', 118, 330, 1, { align: 'left', size: 40, spacing: 8, color: O.COL.brass, family: O.FONT.serif, weight: 600 });
     O.txt(g, '起床战争', 104, 590, { size: 250, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 12, shadowBlur: 40, shadowColor: 'rgba(0,0,0,0.6)' });
     O.txt(g, '到底是谁发明的？', 116, 740, { size: 104, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 6, shadowBlur: 30, shadowColor: 'rgba(0,0,0,0.6)' });
+  },
+};
+// 4:3：只用画面中间 1440 宽（render.mjs 导出时裁掉两边）；上面是天空和片名，下面是拆床
+SCENES.__cover43 = {
+  bars: () => 0,
+  glow: 0.18,
+  look() { return 'saturate(1.2) brightness(1.02)'; },
+  frame() {
+    const st = coverFrame();
+    st.look([-0.4, 1.7, -20.2], [0.8, 3.0, -14.0], 40);
+    return st;
+  },
+  overlay(g) {
+    const gr = g.createLinearGradient(0, 0, 0, H * 0.64);
+    gr.addColorStop(0, 'rgba(6,12,24,0.8)'); gr.addColorStop(0.65, 'rgba(6,12,24,0.42)'); gr.addColorStop(1, 'rgba(6,12,24,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.64);
+    O.kicker(g, '我的世界小游戏起源 · 第一期', W / 2, 130, 1, { size: 42, spacing: 8, color: O.COL.brass, family: O.FONT.serif, weight: 600 });
+    O.txt(g, '起床战争', W / 2, 372, { size: 236, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 14, align: 'center', shadowBlur: 40, shadowColor: 'rgba(0,0,0,0.65)' });
+    O.txt(g, '到底是谁发明的？', W / 2, 510, { size: 96, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 6, align: 'center', shadowBlur: 30, shadowColor: 'rgba(0,0,0,0.6)' });
   },
 };

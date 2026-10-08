@@ -45,6 +45,8 @@ export const PRESETS = {
   // 电影感：金色的下午（Hypixel 段，故事走向“全世界”，画面第一次亮起来）
   cine_gold: { top: '#2d4f7c', horizon: '#e8b47e', bottom: '#3a3040', sun: [0.6, 0.35, -0.7], sunColor: '#ffd09a', sunI: 2.6, hemiSky: '#b8c8e0', hemiGround: '#3a3026', hemiI: 1.0, fogNear: 45, fogFar: 230, stars: 0, glow: 0.8, exposure: 1.08, disc: 1, fill: [-0.4, 0.5, 1], fillColor: '#b0bcd8', fillI: 0.45 },
   cine_dusk: { top: '#0f1830', horizon: '#d8814c', bottom: '#191321', sun: [-0.1, 0.09, -1], sunColor: '#ffab68', sunI: 2.6, hemiSky: '#8090b4', hemiGround: '#2a1d1a', hemiI: 1.0, fogNear: 30, fogFar: 170, stars: 0, glow: 1.4, exposure: 1.12, disc: 1, fill: [0.35, 0.45, 1], fillColor: '#9aa6d0', fillI: 0.7 },
+  // 电影感：晴天正午（冷开场的一局起床战争，明快）
+  cine_day: { top: '#2a6fd6', horizon: '#9ccaf2', bottom: '#6aa0dc', sun: [0.7, 0.65, -0.3], sunColor: '#fff3df', sunI: 2.8, hemiSky: '#cfe4ff', hemiGround: '#6b5a45', hemiI: 1.2, fogNear: 70, fogFar: 320, stars: 0, glow: 0.3, exposure: 1.0, disc: 1, fill: [-0.7, 0.4, 0.4], fillColor: '#d8e4f6', fillI: 0.4 },
 };
 export function mixPreset(a, b, k) {
   const A = typeof a === 'string' ? PRESETS[a] : a, B = typeof b === 'string' ? PRESETS[b] : b;

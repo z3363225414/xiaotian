@@ -139,7 +139,8 @@ export function renderAt(t) {
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   g.filter = 'none';
-  if (t < 0) { compose(SCENES.__cover, null, t); O.grade(g, 0, { grain: 0, vignette: GRADE.vignette }); return; }
+  // 封面：t = -1 是 16:9 版，t = -2 是 4:3 版（画在中间 1440 宽里，导出时再裁）
+  if (t < 0) { compose(t <= -2 ? SCENES.__cover43 : SCENES.__cover, null, t); O.grade(g, 0, { grain: 0, vignette: GRADE.vignette }); return; }
   let i = TL.scenes.findIndex(s => t >= s.start && t < s.end);
   if (i < 0) i = TL.scenes.length - 1;
   const s = TL.scenes[i], sc = SCENES[s.id];

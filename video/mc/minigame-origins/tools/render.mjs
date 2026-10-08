@@ -73,6 +73,12 @@ try {
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'cover.png'), Buffer.from(await grab(page, -1), 'base64'));
     console.log(path.join(out, 'cover.png'));
+    // 4:3 封面：整帧渲染，再裁出中间 1440×1080
+    const tmp = path.join(out, 'cover-4x3-full.png');
+    fs.writeFileSync(tmp, Buffer.from(await grab(page, -2), 'base64'));
+    execSync(`ffmpeg -y -loglevel error -i "${tmp}" -vf crop=1440:1080:240:0 "${path.join(out, 'cover-4x3.png')}"`);
+    fs.rmSync(tmp);
+    console.log(path.join(out, 'cover-4x3.png'));
   } else if (mode === 'sheet') {
     const n = Number(arg || 48);
     const page = await openPage(browser, port);
