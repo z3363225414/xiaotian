@@ -1,0 +1,8 @@
+models
+__pycache__/
+*/out/frames/
+*/out/sheet/
+*/out/stills/
+*/out/qa*.jpg
+*/data/tts/
+*/data/*.wav
