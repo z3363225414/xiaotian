@@ -1,4 +1,4 @@
-// MC 风格的游戏界面（示意画面，按原版布局重新绘制，不是截图）：
+// MC 风格的游戏界面（按原版布局重新绘制，不是截图）：
 // 物品栏、血量、经验条、准星、记分板、聊天栏、标题、断线界面、死亡界面。
 import { W, H, clamp, prog, E } from './util.js';
 import { tileCanvas } from './textures.js';
@@ -100,7 +100,7 @@ export function crosshair(g, alpha = 1) {
 // ---------------------------------------------------------------- 记分板（右侧）
 // teams: [{ name: '红队', color: '#ff5555', state: 'yes' | 'no' | 数字 }]
 export function scoreboard(g, title, teams, stats = [], o = {}) {
-  const lh = 30, wBox = 300, n = teams.length + stats.length + 3;
+  const lh = 30, wBox = 300, n = teams.length + stats.length + 2;
   const hBox = n * lh + 16, x0 = W - wBox - 24, y0 = Math.round(H / 2 - hBox / 2) - 40;
   g.save();
   g.globalAlpha *= o.alpha ?? 1;
@@ -118,7 +118,6 @@ export function scoreboard(g, title, teams, stats = [], o = {}) {
   });
   y += lh * 0.4;
   stats.forEach(([k, v]) => { mcText(g, [[k, '#ffffff'], [String(v), '#55ff55']], x0 + 12, y); y += lh; });
-  mcText(g, '示意画面', x0 + wBox / 2, y + lh * 0.6, { color: '#ffff55', align: 'center', size: 24, alpha: 0.85 });
   g.restore();
 }
 
