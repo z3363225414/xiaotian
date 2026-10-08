@@ -4,7 +4,7 @@
 
 | 集数 | 主题 | 成片 | 时长 |
 |------|------|------|------|
-| EP01 | 起床战争（Bed Wars）的由来 | [`ep01-bedwars/out/ep01-bedwars-1080p.mp4`](ep01-bedwars/out/ep01-bedwars-1080p.mp4) | 4:36 |
+| EP01 | 起床战争（Bed Wars）的由来 | [`ep01-bedwars/out/ep01-bedwars-1080p.mp4`](ep01-bedwars/out/ep01-bedwars-1080p.mp4) | 4:30 |
 
 EP01 相关文件：
 
@@ -25,7 +25,7 @@ facts.md ──> script.json ──tts.py──> 每句配音 + timeline.json（
                                           │
           render.mjs cues ──> cues.json ──audio.py──> 配乐 + 音效 + 旁白混音
                                           │
-          render.mjs frames ──> 7288 帧 JPEG ──ffmpeg──> MP4
+          render.mjs frames ──> 8108 帧 JPEG ──ffmpeg──> MP4
 ```
 
 1. **先核实史实，再写稿。** 每条史实至少两处来源交叉印证；只有社区考证的说法（比如“起床战争”这个中文名来自 Yourcraft），在旁白里明确说“据玩家考证”。用户提供的参考视频先转写成文字、逐帧核对，采用的内容在旁白里交代来源但不点名（“有位 UP 主联系上了当年的服主……按节目里的说法”），没采用的说法在 `facts.md` 里写明理由。
@@ -126,5 +126,5 @@ cd ep01-bedwars && python3 -m http.server 8000
 - 画面、BGM、音效均为原创代码生成；Minecraft、Hypixel 等名称仅作历史叙述引用，本项目与 Mojang、Microsoft、Hypixel、网易无关联。
 - [Three.js](https://threejs.org/)：MIT 许可，见 `ep01-bedwars/vendor/three/LICENSE`。
 - 字体均为 SIL Open Font License 1.1，许可证在 `ep01-bedwars/assets/fonts/`：Fusion Pixel Font、Noto Sans SC、Noto Serif SC（均为裁剪子集）。
-- 配音模型 Qwen3-TTS（Qwen3-TTS-12Hz-1.7B-CustomVoice，自带音色，未克隆任何真人声音）与 Kokoro-82M 均为 Apache-2.0 许可，模型文件不随仓库分发。
+- 配音模型 Qwen3-TTS（Qwen3-TTS-12Hz-1.7B-VoiceDesign 按文字描述设计声音，-Base 逐句合成；未克隆任何真人声音）与 Kokoro-82M 均为 Apache-2.0 许可，模型文件不随仓库分发。
 - 人物是照着原版“史蒂夫 / 亚历克斯”配色和五官布局自己画的像素皮肤，村民同理；不含任何游戏原始素材文件。

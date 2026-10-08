@@ -89,9 +89,11 @@ function duskWorld() {
     island(v, 0.5, 0, 21.5, 4.4, 311);                    // 出发的岛
     island(v, -15.5, -1, 4.5, 3.6, 312); island(v, 16.5, 1, 9.5, 3.4, 313);
     island(v, 4.5, -3, -26.5, 7, 314); island(v, -24.5, 2, -44.5, 6, 315); island(v, 22.5, -5, -60.5, 8, 316);
-    tree(v, 3, 1, -3, 317, 4); tree(v, -16, 0, 4, 319, 4); tree(v, 6, -2, -27, 320, 5);
+    tree(v, -16, 0, 4, 319, 4); tree(v, 6, -2, -27, 320, 5);
     for (let z = 4; z <= 18; z++) if (!v.get(0, 0, z)) v.set(0, 0, z, 'wool_blue');   // 搭好的桥
     st.add(buildVoxelMesh(v));
+    // 床边这棵树单独成一个网格：封面要把它藏起来（否则树冠会压在画面左上角）
+    const near = buildVoxelMesh(tree(new Voxels(), 3, 1, -3, 317, 4)); st.add(near);
     // 只留草丛，不要花（画面更克制）
     st.add(decoMesh([...scatterDeco(v, 0.5, 0.5, 5, 321, 0.22, (x, z) => (Math.abs(x) < 2.5 && z > -1 && z < 4) || z < -1), ...scatterDeco(v, 0.5, 21.5, 4.4, 322, 0.16, (x) => Math.abs(x) < 1.5)].filter(d => d[3] === 0)));
     const bed = makeBed('red'); at(bed, 0.5, 1, 0.6, 0); st.add(bed);
@@ -101,7 +103,7 @@ function duskWorld() {
     const motes = new Motes(200, [[-6, 0.8, -4], [7, 5, 16]], { color: '#ffc890', size: 0.045, opacity: 0.5, seed: 9 }); st.add(motes);
     const mists = [mistLayer({ y: -8, color: '#c98a66', opacity: 0.5 }), mistLayer({ y: -14, color: '#4f3644', opacity: 0.85, repeat: 3, speed: 0.002 })];
     mists.forEach(m => st.add(m));
-    return { st, bed, runner, guard, fx, motes, mists };
+    return { st, bed, runner, guard, fx, motes, mists, near };
   });
 }
 // 冷开场时间轴（都从旁白推出来）
@@ -1299,9 +1301,10 @@ SCENES.__cover = {
   bars: () => 0,
   glow: 0.24,
   frame() {
-    const T = coldT(), st = SCENES.cold.frame(T.tBreak + 0.3, TL.scenes[0]);
+    const T = coldT(), st = SCENES.cold.frame(T.tBreak - 0.12, TL.scenes[0]);
     duskWorld().guard.group.visible = false;
-    st.look([1.3, 1.2, -4.3], [2.5, 1.75, 2.6], 38);
+    duskWorld().near.visible = false;
+    st.look([1.4, 1.45, -5.3], [2.84, 1.68, 3.48], 38);
     return st;
   },
   overlay(g) {
