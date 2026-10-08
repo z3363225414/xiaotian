@@ -219,8 +219,6 @@ SCENES.cold = {
   },
   look() { return 'saturate(1.2) brightness(1.02)'; },
   glow: 0.18,
-  // 记分板上已经写了“示意画面”，它在的时候黑边上就不重复了
-  label(t) { const T = coldT(); return t < T.tCh || t > T.tTitle + 0.3 ? { right: '示意画面' } : null; },
   overlay(g, t, s, stage) {
     const T = coldT();
     // 记分板：冲家的时候出现；红队床碎以后，✔ 变成剩下的人数
@@ -456,7 +454,6 @@ SCENES.rush = {
     }
     return st;
   },
-  label(t) { return { right: '示意画面' }; },
   overlay(g, t, s, stage) {
     const T = rushT();
     if (t >= T.tCard && t < T.tMap) {
@@ -522,7 +519,6 @@ SCENES.europe = {
     return c;
   },
   frame() { return blankWorld(); },
-  label() { return { right: '示意画面' }; },
   overlay(g, t, s) {
     const R = '#ffaa00', G = '#aaaaaa', Wt = '#ffffff';
     const list = [
@@ -644,7 +640,6 @@ SCENES.germany = {
     return st;
   },
   blur(t) { const T = gerT(); return t >= T.tForum && t < T.tRes ? 1 : 0; },
-  label() { return { right: '示意画面' }; },
   overlay(g, t, s, stage) {
     const T = gerT();
     if (t < T.tMaps) {
@@ -737,7 +732,6 @@ SCENES.eggwars = {
     }
     return st;
   },
-  label() { return { right: '示意画面' }; },
   overlay(g, t, s, stage) {
     const T = eggT();
     if (t >= T.tUp && t < T.tBoth) {
@@ -869,7 +863,6 @@ SCENES.yc = {
     if (t >= T.tJ) return `saturate(0.75) brightness(${(0.9).toFixed(2)})`;
     return '';
   },
-  label(t) { const T = ycT(); return t < T.tC || (t >= T.tD && t < T.tF) || t >= T.tG ? { right: '示意画面' } : null; },
   overlay(g, t, s, stage) {
     const T = ycT();
     if (t >= T.tB && t < T.tC) dateline(g, t, T.tB + 0.1, T.tC + 0.1, { kicker: 'YOURCRAFT', date: '2015', caption: '大家都叫它 YC', y: 360 });
@@ -1030,7 +1023,6 @@ SCENES.hypixel = {
     return st;
   },
   blur(t) { const T = hypT(); return t >= T.tProto && t < T.tMap ? 1 : 0; },
-  label(t) { return { right: '示意画面' }; },
   overlay(g, t, s, stage) {
     const T = hypT();
     if (t < T.tProto) {
@@ -1129,7 +1121,6 @@ SCENES.china = {
     st.look(cam, [cam[0] * 0.5, t < T.tEnd ? 1 : lerp(1, -4, prog(t, T.tEnd, 5)), -14], 40);
     return st;
   },
-  label() { return { right: '示意画面' }; },
   overlay(g, t, s) {
     const T = cnT();
     if (t < T.tJava) dateline(g, t, wordTime('N01', '2016') - 0.1, T.tJava + 0.1, { kicker: 'NETEASE · 网易', date: '2016.05', caption: '拿下《我的世界》中国代理', y: 330 });
@@ -1190,7 +1181,6 @@ SCENES.peak = {
     st.look([lerp(0.5, 0.5, k), lerp(3.6, 4.4, k), lerp(12, 15, k)], [0.5, 2.2, 0.5], 40);
     return st;
   },
-  label() { return { right: '示意画面' }; },
   overlay(g, t, s, stage) {
     const tB = L('P02').start - 0.1;
     if (t < tB) {
@@ -1279,7 +1269,6 @@ SCENES.ending = {
     st.look([lerp(6, 4.5, k), lerp(3.2, 4.2, k), zp - lerp(5, 7, k)], [0.5, 1.2, zp + 6], 38);
     return st;
   },
-  label(t) { const T = endT(); return t >= T.tChain && t < T.tCard ? { right: '示意画面' } : null; },
   overlay(g, t, s, stage) {
     const T = endT();
     if (t >= T.tChain && t < T.tBuild) {
