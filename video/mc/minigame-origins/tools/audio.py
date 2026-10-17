@@ -138,6 +138,11 @@ MUSIC_CTRL = ('music_off', 'music_on', 'score', 'tapestop')
 CINE = {'cold', 'title', 'bed', 'rush', 'europe', 'germany', 'eggwars', 'yc', 'hypixel', 'china', 'peak', 'ending'}
 
 
+def chip(sid):
+    """这个场景用不用芯片风 BGM：只有 STYLE 里有、又不在 CINE 里的场景才用（EP02 的新场景都不用）。"""
+    return sid in STYLE and sid not in CINE
+
+
 def scene_at(tl, t):
     for s in tl['scenes']:
         if s['start'] <= t < s['end']:
@@ -155,7 +160,7 @@ def bgm(tl, n):
         if tb + BAR < music_start:
             continue
         sid = scene_at(tl, tb + 0.05)
-        if sid in CINE or scene_at(tl, tb + BAR - 0.05) in CINE:
+        if not chip(sid) or not chip(scene_at(tl, tb + BAR - 0.05)):
             last_scene = None
             continue
         prog, drums, arp_div = STYLE[sid]
@@ -221,7 +226,7 @@ def bgm(tl, n):
                 add(buf, tt + BEAT / 2, DRUM['hat'], 0.08)
     # 片尾：最后一个和弦拉长收住
     tend = tl['duration'] - 2.4
-    if scene_at(tl, tend) not in CINE:
+    if chip(scene_at(tl, tend)):
         for m in [45, 57, 60, 64, 69]:
             d = 2.4
             x = (wave('square', hz(m), int(d * SR), 0.25) * 0.4 + wave('tri', hz(m), int(d * SR))) * env(int(d * SR), 0.01, 0.4, 0.5, 1.5)

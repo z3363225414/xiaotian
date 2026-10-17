@@ -1,0 +1,741 @@
+[
+ {
+  "t": 0,
+  "sfx": "score",
+  "name": "open",
+  "scene": "cold"
+ },
+ {
+  "t": 0.12145454545454548,
+  "sfx": "tick",
+  "scene": "cold"
+ },
+ {
+  "t": 0.8214545454545454,
+  "sfx": "tick",
+  "scene": "cold"
+ },
+ {
+  "t": 1.5214545454545454,
+  "sfx": "tick",
+  "scene": "cold"
+ },
+ {
+  "t": 2.2214545454545456,
+  "sfx": "shatter",
+  "scene": "cold"
+ },
+ {
+  "t": 2.7214545454545456,
+  "sfx": "step",
+  "scene": "cold"
+ },
+ {
+  "t": 3.287,
+  "sfx": "chest",
+  "scene": "cold"
+ },
+ {
+  "t": 3.4869999999999997,
+  "sfx": "pop",
+  "scene": "cold"
+ },
+ {
+  "t": 4.071133333333333,
+  "sfx": "equip",
+  "scene": "cold"
+ },
+ {
+  "t": 4.9252666666666665,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 5.159514285714286,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 5.393761904761905,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 5.628009523809524,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 5.862257142857143,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 6.096504761904762,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 6.330752380952381,
+  "sfx": "place",
+  "scene": "cold"
+ },
+ {
+  "t": 7.8978,
+  "sfx": "hit",
+  "scene": "cold"
+ },
+ {
+  "t": 8.1978,
+  "sfx": "hit",
+  "scene": "cold"
+ },
+ {
+  "t": 8.4978,
+  "sfx": "hit",
+  "scene": "cold"
+ },
+ {
+  "t": 8.7478,
+  "sfx": "fall",
+  "scene": "cold"
+ },
+ {
+  "t": 11.350000000000001,
+  "sfx": "whoosh",
+  "scene": "cold"
+ },
+ {
+  "t": 11.500000000000002,
+  "sfx": "ding",
+  "scene": "cold"
+ },
+ {
+  "t": 11.950818181818184,
+  "sfx": "swell",
+  "scene": "cold"
+ },
+ {
+  "t": 17.63403448275862,
+  "sfx": "pluck",
+  "scene": "cold"
+ },
+ {
+  "t": 17.85403448275862,
+  "sfx": "pluck",
+  "scene": "cold"
+ },
+ {
+  "t": 19.22151724137931,
+  "sfx": "pop",
+  "scene": "cold"
+ },
+ {
+  "t": 20.959,
+  "sfx": "score",
+  "name": "title",
+  "scene": "title"
+ },
+ {
+  "t": 20.979,
+  "sfx": "boom",
+  "scene": "title"
+ },
+ {
+  "t": 25.569,
+  "sfx": "score",
+  "name": "skyblock",
+  "scene": "skyblock"
+ },
+ {
+  "t": 38.161375,
+  "sfx": "pluck",
+  "scene": "skyblock"
+ },
+ {
+  "t": 38.859874999999995,
+  "sfx": "pluck",
+  "scene": "skyblock"
+ },
+ {
+  "t": 43.933,
+  "sfx": "swell",
+  "dur": 1.4,
+  "scene": "skyblock"
+ },
+ {
+  "t": 46.41,
+  "sfx": "score",
+  "name": "forum",
+  "scene": "name"
+ },
+ {
+  "t": 46.809999999999995,
+  "sfx": "rise",
+  "scene": "name"
+ },
+ {
+  "t": 52.05833333333334,
+  "sfx": "pluck",
+  "scene": "name"
+ },
+ {
+  "t": 53.613039215686285,
+  "sfx": "click",
+  "scene": "name"
+ },
+ {
+  "t": 57.495000000000005,
+  "sfx": "score",
+  "name": "source",
+  "scene": "name"
+ },
+ {
+  "t": 63.417,
+  "sfx": "score",
+  "name": "duel",
+  "scene": "warriors"
+ },
+ {
+  "t": 69.5445,
+  "sfx": "pluck",
+  "scene": "warriors"
+ },
+ {
+  "t": 70.192,
+  "sfx": "pluck",
+  "scene": "warriors"
+ },
+ {
+  "t": 71.0985,
+  "sfx": "pluck",
+  "scene": "warriors"
+ },
+ {
+  "t": 74.04731034482758,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 74.26731034482758,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 74.48731034482758,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 74.70731034482758,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 74.92731034482757,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 75.14731034482757,
+  "sfx": "place",
+  "scene": "warriors"
+ },
+ {
+  "t": 76.32158620689654,
+  "sfx": "hit",
+  "scene": "warriors"
+ },
+ {
+  "t": 76.52158620689654,
+  "sfx": "fall",
+  "scene": "warriors"
+ },
+ {
+  "t": 77.53399999999999,
+  "sfx": "score",
+  "name": "forum",
+  "scene": "warriors"
+ },
+ {
+  "t": 80.73427272727272,
+  "sfx": "pop",
+  "scene": "warriors"
+ },
+ {
+  "t": 81.77099999999999,
+  "sfx": "click",
+  "scene": "warriors"
+ },
+ {
+  "t": 89.47599999999998,
+  "sfx": "click",
+  "scene": "warriors"
+ },
+ {
+  "t": 95.025,
+  "sfx": "score",
+  "name": "plugin",
+  "scene": "plugin"
+ },
+ {
+  "t": 95.92500000000001,
+  "sfx": "tick",
+  "scene": "plugin"
+ },
+ {
+  "t": 96.08500000000001,
+  "sfx": "tick",
+  "scene": "plugin"
+ },
+ {
+  "t": 96.245,
+  "sfx": "tick",
+  "scene": "plugin"
+ },
+ {
+  "t": 96.40500000000002,
+  "sfx": "tick",
+  "scene": "plugin"
+ },
+ {
+  "t": 96.56500000000001,
+  "sfx": "tick",
+  "scene": "plugin"
+ },
+ {
+  "t": 101.5322,
+  "sfx": "pluck",
+  "scene": "plugin"
+ },
+ {
+  "t": 106.61099999999999,
+  "sfx": "whoosh",
+  "scene": "plugin"
+ },
+ {
+  "t": 107.211,
+  "sfx": "ding",
+  "scene": "plugin"
+ },
+ {
+  "t": 109.877,
+  "sfx": "score",
+  "name": "bloom",
+  "scene": "plugin"
+ },
+ {
+  "t": 110.94205744558992,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 110.98529940770986,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.0507860912201,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.11704886986455,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.22848848782293,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.2441988362493,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.65539768650942,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.67190718216635,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.7394304406927,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 111.91065378987743,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.1478362130262,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.32203330734093,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.33083422262268,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.39624469168298,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.46136167153763,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.65336873574928,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.68639533528406,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.717849900709,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.77840577219426,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.81458191430708,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 112.87624234911567,
+  "sfx": "pop",
+  "scene": "plugin"
+ },
+ {
+  "t": 114.792,
+  "sfx": "score",
+  "name": "hypixel",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.32499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.445,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.56499999999998,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.68499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.80499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 122.92499999999998,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.04499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.16499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.28499999999998,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.40499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.52499999999999,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 123.64499999999998,
+  "sfx": "place",
+  "scene": "hypixel"
+ },
+ {
+  "t": 126.263,
+  "sfx": "count",
+  "scene": "hypixel"
+ },
+ {
+  "t": 130.44899999999998,
+  "sfx": "score",
+  "name": "hypixel2",
+  "scene": "hypixel"
+ },
+ {
+  "t": 130.749,
+  "sfx": "chest",
+  "scene": "hypixel"
+ },
+ {
+  "t": 131.92065217391303,
+  "sfx": "chest",
+  "scene": "hypixel"
+ },
+ {
+  "t": 133.44167391304347,
+  "sfx": "ding",
+  "scene": "hypixel"
+ },
+ {
+  "t": 138.316,
+  "sfx": "score",
+  "name": "china",
+  "scene": "china"
+ },
+ {
+  "t": 142.5849024390244,
+  "sfx": "click",
+  "scene": "china"
+ },
+ {
+  "t": 142.8349024390244,
+  "sfx": "click",
+  "scene": "china"
+ },
+ {
+  "t": 143.0849024390244,
+  "sfx": "click",
+  "scene": "china"
+ },
+ {
+  "t": 145.375,
+  "sfx": "pluck",
+  "scene": "china"
+ },
+ {
+  "t": 145.82733333333334,
+  "sfx": "pluck",
+  "scene": "china"
+ },
+ {
+  "t": 146.27966666666666,
+  "sfx": "pluck",
+  "scene": "china"
+ },
+ {
+  "t": 157.07,
+  "sfx": "ding",
+  "scene": "china"
+ },
+ {
+  "t": 161.411,
+  "sfx": "score",
+  "name": "decline",
+  "scene": "china"
+ },
+ {
+  "t": 164.60719047619048,
+  "sfx": "score",
+  "name": "bloom",
+  "scene": "china"
+ },
+ {
+  "t": 165.00064496935366,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 165.53134377880042,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 165.7069729165828,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 165.7805861967804,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 165.81387235137655,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 166.24225822721627,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 166.4336524985919,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 166.74036616009678,
+  "sfx": "pop",
+  "scene": "china"
+ },
+ {
+  "t": 168.646,
+  "sfx": "score",
+  "name": "question",
+  "scene": "ending"
+ },
+ {
+  "t": 174.835,
+  "sfx": "score",
+  "name": "chain",
+  "scene": "ending"
+ },
+ {
+  "t": 174.985,
+  "sfx": "pluck",
+  "scene": "ending"
+ },
+ {
+  "t": 176.88144444444447,
+  "sfx": "pluck",
+  "scene": "ending"
+ },
+ {
+  "t": 179.352,
+  "sfx": "pluck",
+  "scene": "ending"
+ },
+ {
+  "t": 181.23778723404254,
+  "sfx": "pluck",
+  "scene": "ending"
+ },
+ {
+  "t": 184.69506382978724,
+  "sfx": "pluck",
+  "scene": "ending"
+ },
+ {
+  "t": 188.96567741935485,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.42206451612904,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.6571741935484,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.68589677419357,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.7146193548387,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.74334193548387,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.77206451612903,
+  "sfx": "rise",
+  "scene": "ending"
+ },
+ {
+  "t": 189.77845161290324,
+  "sfx": "swell",
+  "dur": 1,
+  "scene": "ending"
+ },
+ {
+  "t": 192.28973333333334,
+  "sfx": "shatter",
+  "scene": "ending"
+ },
+ {
+  "t": 194.45773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 194.67773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 194.89773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 195.11773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 195.33773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 195.55773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 195.77773333333332,
+  "sfx": "place",
+  "scene": "ending"
+ },
+ {
+  "t": 197.29000000000002,
+  "sfx": "score",
+  "name": "outro",
+  "scene": "ending"
+ }
+]
