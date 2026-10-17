@@ -41,12 +41,13 @@
 - [x] 读懂 EP01 的全部代码与流程（见上）
 - [x] 史料检索 → `facts.md`（18 条时间线 + 没采用的说法；SkyWars 插件仓库的提交记录做了一手核对）
 - [x] 分镜旁白 → `script.json`（9 个场景、39 句，约 1200 字；故事线见下）
-- [ ] 配音 → `data/timeline.json`、`out/subtitles.srt`
-- [x] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制；新增箱子、玻璃笼、可穿脱的铁甲；逐场景截图检查过两三轮）
-- [ ] 音效点、混音 → `assets/audio/mix.m4a`
-- [ ] 封面 → `out/cover.png`、`out/cover-4x3.png`
-- [ ] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`
-- [ ] `publish.md`、联系表检查
+- [x] 配音 → `data/tts/*.flac`（39 句，每句念 4 遍挑回听最准的）、`data/narration.flac`、`data/timeline.json`、`out/subtitles.srt`（全片 3:24）
+- [x] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制；新增箱子、玻璃笼、可穿脱的铁甲；按最终时间轴逐场景截图检查过）
+- [x] 音效点、混音 → `data/cues.json`（144 个）、`assets/audio/mix.m4a`（-14.9 LUFS）
+- [x] 封面 → `out/cover.png`、`out/cover-4x3.png`；联系表 `out/contact-sheet.jpg`
+- [ ] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`（分段渲染中，渲完的段在 `out/parts/`，每段都已推送）
+- [x] `publish.md`（标题、简介、出处、章节时间点、标签）
+- [ ] 成片抽帧检查、系列 README 写上时长
 
 ## 故事线（script.json）
 
@@ -59,13 +60,17 @@ china（2017.07 Hypixel 中国版首批就有空岛战争；天空战争/岛屿�
 
 ## 下一步
 
-1. 配音：`python3 tools/tts.py ep02-skywars`（模型在 `models/`，下载方法见本文件“环境”一节）。每句念 4 遍挑回听最准的一遍；
-   念完把 `data/narration.flac` 提交（data/*.wav 不进仓库）。H01、P03 两句英文专名念得不太准，可以换 `take` 重念。
-2. 用真实时间轴再截一轮图检查（`node tools/render.mjs ep02-skywars stills ...`）。
-3. `node tools/render.mjs ep02-skywars cues` → `python3 tools/audio.py ep02-skywars` → `node tools/render.mjs ep02-skywars cover`。
-4. 分段渲染（可断点续做，每段 20 秒渲完就提交推送）：
-   `COMMIT=1 tools/render_parts.sh ep02-skywars`。中途断了，重新运行同一条命令即可从缺的那段接着来。
-5. 抽帧联系表检查：`node tools/render.mjs ep02-skywars sheet 36`；补 `publish.md` 的章节时间点；更新系列 README。
+1. 分段渲染（可断点续做）：
+   ```bash
+   cd video/mc/minigame-origins
+   COMMIT=1 WORKERS=3 GIT_TRAILERS="Co-Authored-By: ..." tools/render_parts.sh ep02-skywars
+   ```
+   每段 20 秒（600 帧），共 11 段，3 个渲染进程一段约 10～15 分钟；每段编码完就提交推送到 `out/parts/`。
+   中途断了，重新运行同一条命令：已有的段跳过（没提交上的会补交），从缺的那段接着渲染，全部完成后自动拼接、混入音轨。
+   注意：改了配音、时间轴或画面，就要先删掉 `out/parts/` 重来，否则新旧画面会拼在一起。
+2. 成片检查：`ffprobe` 看音画时长是否一致，抽几帧看画面；没问题就提交 `out/ep02-skywars-1080p.mp4`，
+   从仓库里删掉 `out/parts/`（成片替代了它们，历史提交里仍保留）。
+3. 系列 `README.md` 里 EP02 一行写上时长（3:24）。
 
 ## 环境（新会话要先装好）
 
@@ -81,6 +86,8 @@ for f in *.tar.bz2; do tar xjf $f && rm $f; done
 cd sherpa-onnx-zipvoice-distill-zh-en-emilia && ln -sf text_encoder.onnx encoder.onnx && ln -sf fm_decoder.onnx decoder.onnx \
   && cp ../sherpa-onnx-zipvoice-distill-int8-zh-en-emilia/lexicon.txt .
 ```
+
+渲染需要 playwright 和 Chromium（云端容器里已经预装；本机没有就 `npm i -g playwright && npx playwright install chromium`）。
 
 字体原文件（重新裁剪字体时才需要）：Noto Sans/Serif SC 从 `raw.githubusercontent.com/notofonts/noto-cjk/main/{Sans,Serif}/SubsetOTF/SC/` 下载，
 Fusion Pixel 从 `github.com/TakWolf/fusion-pixel-font/releases`（用的 2026.09.25 版 12px proportional）。

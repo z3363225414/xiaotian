@@ -12,11 +12,24 @@ SEG=${SEG:-20}
 DUR=$(python3 -c "import json; print(json.load(open('$EP/data/timeline.json'))['duration'])")
 N=$(python3 -c "import math; print(math.ceil($DUR / $SEG))")
 mkdir -p "$EP/out/parts"
+# 提交并推送一段。git 正忙（另一个提交拿着 index.lock）就等一会儿再试；
+# 上次渲完却没提交上的段，下次运行时补交。
+save() {
+  [ -n "${COMMIT:-}" ] || return 0
+  [ -n "$(git ls-tree HEAD -- "$1")" ] && return 0
+  for d in 1 2 4 8 16 32; do
+    git add "$1" && git commit -q -m "$2" -m "Partial render saved so an interrupted render can resume from the next part." \
+      ${GIT_TRAILERS:+-m "$GIT_TRAILERS"} && break
+    sleep $d
+  done
+  for d in 2 4 8 16; do git push -q origin HEAD && break || sleep $d; done
+}
 for ((i = 0; i < N; i++)); do
   part=$(printf "%s/out/parts/part%03d.mp4" "$EP" "$i")
-  [ -f "$part" ] && continue
   from=$((i * SEG))
   to=$(python3 -c "print(min($DUR, ($i + 1) * $SEG))")
+  msg="$EP: rendered part $((i + 1))/$N (${from}s–${to}s)"
+  if [ -f "$part" ]; then save "$part" "$msg"; continue; fi
   rm -rf "$EP/out/frames"
   node tools/render.mjs "$EP" frames --workers "${WORKERS:-2}" --from "$from" --to "$to"
   # 画面每帧都有胶片颗粒；CRF 23 和 tools/build.sh 一致
@@ -24,12 +37,8 @@ for ((i = 0; i < N; i++)); do
     -c:v libx264 -preset slow -crf "${CRF:-23}" -tune animation -pix_fmt yuv420p "$part.tmp.mp4"
   mv "$part.tmp.mp4" "$part"
   rm -rf "$EP/out/frames"
-  echo "part $((i + 1))/$N done: $part"
-  if [ -n "${COMMIT:-}" ]; then
-    git add "$part"
-    git commit -q -m "$EP: rendered part $((i + 1))/$N (${from}s–${to}s)" -m "Partial render saved so an interrupted render can resume from the next part." ${GIT_TRAILERS:+-m "$GIT_TRAILERS"}
-    for d in 2 4 8 16; do git push -q origin HEAD && break || sleep $d; done
-  fi
+  echo "$(date +%H:%M) part $((i + 1))/$N done: $part"
+  save "$part" "$msg"
 done
 # 拼接：各段编码参数相同，直接拷贝码流；再混入音轨
 list="$EP/out/parts/list.txt"
