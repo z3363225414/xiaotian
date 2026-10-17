@@ -4,8 +4,8 @@
   "voice": {
     "engine": "zipvoice",
     "model": "sherpa-onnx-zipvoice-distill-zh-en-emilia",
-    "ref_audio": "ep01-bedwars/assets/voice/narrator_ref.wav",
-    "ref_text": "ep01-bedwars/assets/voice/narrator_ref.txt",
+    "ref_audio": "ep02-skywars/assets/voice/narrator_ref.wav",
+    "ref_text": "ep02-skywars/assets/voice/narrator_ref.txt",
     "steps": 8,
     "guidance": 3.0,
     "speed": 0.85,

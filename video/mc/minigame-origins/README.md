@@ -9,7 +9,8 @@
 
 EP02 的史实核查表在 [`ep02-skywars/facts.md`](ep02-skywars/facts.md)，制作进度和断点续做的步骤在 [`ep02-skywars/PROGRESS.md`](ep02-skywars/PROGRESS.md)。
 EP02 的旁白沿用 EP01 设计出来的那个声音：制作环境下载不了 HuggingFace 上的 Qwen3-TTS，改用 GitHub 上能下载的 ZipVoice（sherpa-onnx）做零样本合成，
-以 `ep01-bedwars/assets/voice/narrator_ref.wav` 为参考音色（`script.json` 里 `voice.engine = "zipvoice"`）；长片改用可断点续做的分段渲染 `tools/render_parts.sh`。
+以 EP01 的 `narrator_ref.wav`（复制到了 `ep02-skywars/assets/voice/`）为参考音色（`script.json` 里 `voice.engine = "zipvoice"`）；长片改用可断点续做的分段渲染 `tools/render_parts.sh`。
+EP02 之后单独放进新仓库 `z3363225414/mc-minigame-origins-ep02-skywars`（不和 EP01 混在一起），新仓库的首页说明见 [`README-ep02-standalone.md`](README-ep02-standalone.md)；这里的分支只是临时备份。
 
 EP01 相关文件：
 

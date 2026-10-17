@@ -22,6 +22,8 @@ save() {
       ${GIT_TRAILERS:+-m "$GIT_TRAILERS"} && break
     sleep $d
   done
+  # 还没有远程仓库（origin）时只在本地提交，等加上 origin 再一起推送
+  git remote get-url origin >/dev/null 2>&1 || return 0
   for d in 2 4 8 16; do git push -q origin HEAD && break || sleep $d; done
 }
 for ((i = 0; i < N; i++)); do
