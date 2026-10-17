@@ -7,8 +7,10 @@
     "ref_audio": "ep01-bedwars/assets/voice/narrator_ref.wav",
     "ref_text": "ep01-bedwars/assets/voice/narrator_ref.txt",
     "steps": 8,
-    "speed": 1.0,
-    "seed": 7,
+    "guidance": 3.0,
+    "speed": 0.85,
+    "candidates": 4,
+    "replace": { "Hypixel": "Hi pixel", "Noobcrew": "Noob crew", "Skyblock": "Sky block" },
     "tighten": {
       "longest": 0.55,
       "keep": 0.42,

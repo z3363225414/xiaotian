@@ -5,13 +5,17 @@
   python tools/tts.py ep01-bedwars            # 合成 + 回听 + 写 timeline / narration.wav / .srt
   python tools/tts.py ep01-bedwars --force    # 忽略缓存重新合成
 
-两种引擎（script.json 的 voice.engine）：
-  qwen    Qwen3-TTS CustomVoice（Apache-2.0），自带音色 + 文字描述语气，最像真人说话。
-          依赖 torch，单独装在 $QWEN_PY 指向的 Python 里，见 tools/qwen_tts_worker.py
-  kokoro  Kokoro（sherpa-onnx，Apache-2.0），快，但语调平
+三种引擎（script.json 的 voice.engine）：
+  qwen      Qwen3-TTS CustomVoice（Apache-2.0），自带音色 + 文字描述语气，最像真人说话。
+            依赖 torch，单独装在 $QWEN_PY 指向的 Python 里，见 tools/qwen_tts_worker.py
+  zipvoice  ZipVoice（sherpa-onnx，Apache-2.0），零样本：照着一段参考音频的音色说话。
+            EP02 用它沿用 EP01 设计出来的旁白声音（参考音频不是真人录音）；模型在 GitHub Releases 上，
+            下载不了 HuggingFace 时也能用
+  kokoro    Kokoro（sherpa-onnx，Apache-2.0），快，但语调平
 依赖：pip install sherpa-onnx numpy soundfile
 模型（放在 $MODELS_DIR，默认 ./models）：
   Qwen3-TTS-12Hz-1.7B-CustomVoice                         （TTS）
+  sherpa-onnx-zipvoice-distill-zh-en-emilia + vocos_24khz.onnx （TTS）
   kokoro-multi-lang-v1_0                                  （TTS）
   sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17      （仅用于回听校对）
 下载地址见 README。
@@ -77,6 +81,91 @@ def qwen_text(line):
     s = re.sub(r'([0-9]+年(?:[0-9]+月)?)，', r'\1', s)
     s = re.sub(r'\s+', ' ', s).replace(' ，', '，')
     return s
+
+
+CN_DIGIT = '零一二三四五六七八九'
+
+
+def cn_int(n):
+    """整数读法：190 → 一百九十，12 → 十二，105 → 一百零五（一万以内够用）。"""
+    if n == 0:
+        return '零'
+    out, zero = '', False
+    for unit, p in (('千', 1000), ('百', 100), ('十', 10), ('', 1)):
+        d = n // p % 10
+        if d == 0:
+            zero = bool(out)
+            continue
+        if zero:
+            out += '零'
+            zero = False
+        out += ('' if (unit == '十' and d == 1 and not out) else CN_DIGIT[d]) + unit
+    return out
+
+
+def zipvoice_text(line, voice=None):
+    """ZipVoice 的前端不会读阿拉伯数字，先换成汉字读法：年份逐位读（2011年 → 二零一一年），其余按数值读；
+    再去掉引号、把破折号和省略号换成逗号，去掉汉字之间多余的空格；
+    最后按 voice.replace 把容易念歪的英文专名换成更好念的拼法（比如 Hypixel → Hi pixel）。"""
+    if 'say' in line:
+        return line['say']
+    s = line['sub'].replace('“', '').replace('”', '').replace('——', '，').replace('……', '，')
+    s = re.sub(r'([0-9]{4})年', lambda m: ''.join(CN_DIGIT[int(c)] for c in m.group(1)) + '年', s)
+    s = re.sub(r'([0-9]+)\s*(?=[万千百])', lambda m: cn_int(int(m.group(1))), s)
+    s = re.sub(r'[0-9]+', lambda m: cn_int(int(m.group(0))), s)
+    s = re.sub(r'(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])', '', s)
+    s = re.sub(r'\s+', ' ', s).replace(' ，', '，')
+    for a, b in ((voice or {}).get('replace') or {}).items():
+        s = s.replace(a, b)
+    return s
+
+
+def synth_zipvoice(todo, voice):
+    """零样本 TTS：用参考音频（EP01 设计出来的旁白声音）的音色逐句合成。
+    ZipVoice 没有随机种子参数，同一句每次念得都不一样：每句先念 voice.candidates 遍，
+    用 SenseVoice 回听，留下字错率最低的一遍（英文专名最容易念歪，多念几遍挑最准的）。
+    take 用来微调语速（每加 1 快 1.5%），挑出来的还不满意时换一个 take 重念。"""
+    d = os.path.join(MODELS, voice.get('model', 'sherpa-onnx-zipvoice-distill-zh-en-emilia'))
+    pick = lambda *names: next((os.path.join(d, n) for n in names if os.path.exists(os.path.join(d, n))), os.path.join(d, names[0]))
+    cfg = sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(
+            zipvoice=sherpa_onnx.OfflineTtsZipvoiceModelConfig(
+                tokens=f'{d}/tokens.txt', encoder=pick('encoder.onnx', 'encoder.int8.onnx'), decoder=pick('decoder.onnx', 'decoder.int8.onnx'),
+                data_dir=f'{d}/espeak-ng-data', lexicon=f'{d}/lexicon.txt', vocoder=os.path.join(MODELS, voice.get('vocoder', 'vocos_24khz.onnx')),
+                guidance_scale=voice.get('guidance', 1.0)),
+            num_threads=int(os.environ.get('TTS_THREADS', '4')), provider='cpu'))
+    tts = sherpa_onnx.OfflineTts(cfg)
+    ref, ref_sr = sf.read(os.path.join(ROOT, voice['ref_audio']), dtype='float32')
+    if ref.ndim > 1:
+        ref = ref[:, 0]
+    ref_text = open(os.path.join(ROOT, voice['ref_text']), encoding='utf-8').read().strip()
+    asr = sense_voice()
+    for line, say, path in todo:
+        g = sherpa_onnx.GenerationConfig()
+        g.reference_audio, g.reference_sample_rate, g.reference_text = ref, ref_sr, ref_text
+        g.num_steps = voice.get('steps', 8)
+        g.speed = voice.get('speed', 1.0) * (1 + 0.015 * line.get('take', 0))
+        g.extra['min_char_in_sentence'] = str(voice.get('min_chars', 200))
+        best = None
+        for k in range(max(1, voice.get('candidates', 1))):
+            a = tts.generate(say, g)
+            x = trim(np.array(a.samples, dtype=np.float32), a.sample_rate)
+            score, heard = 0.0, ''
+            if asr is not None:
+                s = asr.create_stream()
+                s.accept_waveform(a.sample_rate, x)
+                asr.decode_stream(s)
+                heard = re.sub(r'<\|[^|]*\|>', '', s.result.text)
+                score = min(cer(line['sub'], heard), cer(say, heard))
+            if best is None or score < best[0]:
+                best = (score, x, heard)
+            if score == 0:
+                break
+        score, x, heard = best
+        if voice.get('tighten'):
+            x = tighten(x, a.sample_rate, **voice['tighten'])
+        sf.write(path, resample(x, a.sample_rate, SR), SR)
+        print(f"  {line['id']} {len(x) / a.sample_rate:.1f}s  cer {score:.2f}  {heard}", flush=True)
 
 
 def synth_qwen(todo, voice):
@@ -182,6 +271,11 @@ def srt_time(t):
     return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
 
 
+def say_text(line, voice):
+    eng = voice.get('engine')
+    return qwen_text(line) if eng == 'qwen' else zipvoice_text(line, voice) if eng == 'zipvoice' else line.get('say', line['sub'])
+
+
 def main():
     ep = sys.argv[1]
     force = '--force' in sys.argv
@@ -197,7 +291,7 @@ def main():
     todo, paths = [], {}
     for scene in script['scenes']:
         for line in scene['lines']:
-            say = qwen_text(line) if voice.get('engine') == 'qwen' else line.get('say', line['sub'])
+            say = say_text(line, voice)
             key = hashlib.sha1(json.dumps([say, voice, line.get('take', 0)], ensure_ascii=False).encode()).hexdigest()[:12]
             path = os.path.join(cache_dir, f"{line['id']}-{key}.wav")
             paths[line['id']] = path
@@ -205,10 +299,10 @@ def main():
                 todo.append((line, say, path))
     if todo:
         print(f"synthesizing {len(todo)} lines with {voice.get('engine', 'kokoro')}")
-        (synth_qwen if voice.get('engine') == 'qwen' else synth_kokoro)(todo, voice)
+        {'qwen': synth_qwen, 'zipvoice': synth_zipvoice}.get(voice.get('engine'), synth_kokoro)(todo, voice)
     for scene in script['scenes']:
         for line in scene['lines']:
-            say = qwen_text(line) if voice.get('engine') == 'qwen' else line.get('say', line['sub'])
+            say = say_text(line, voice)
             x, _ = sf.read(paths[line['id']], dtype='float32')
             clips[line['id']] = x
             if asr is not None:
