@@ -9,3 +9,6 @@ __pycache__/
 # EP02 起每句旁白（FLAC）随仓库提交，见 tools/tts.py
 !ep02-skywars/data/tts/
 ep02-skywars/data/tts/*.wav
+# 分段渲染的临时文件（tools/render_parts.sh）
+*/out/parts/*.tmp.mp4
+*/out/parts/list.txt
