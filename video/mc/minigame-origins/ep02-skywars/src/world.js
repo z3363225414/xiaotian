@@ -46,7 +46,9 @@ export const PRESETS = {
   cine_gold: { top: '#2d4f7c', horizon: '#e8b47e', bottom: '#3a3040', sun: [0.6, 0.35, -0.7], sunColor: '#ffd09a', sunI: 2.6, hemiSky: '#b8c8e0', hemiGround: '#3a3026', hemiI: 1.0, fogNear: 45, fogFar: 230, stars: 0, glow: 0.8, exposure: 1.08, disc: 1, fill: [-0.4, 0.5, 1], fillColor: '#b0bcd8', fillI: 0.45 },
   cine_dusk: { top: '#0f1830', horizon: '#d8814c', bottom: '#191321', sun: [-0.1, 0.09, -1], sunColor: '#ffab68', sunI: 2.6, hemiSky: '#8090b4', hemiGround: '#2a1d1a', hemiI: 1.0, fogNear: 30, fogFar: 170, stars: 0, glow: 1.4, exposure: 1.12, disc: 1, fill: [0.35, 0.45, 1], fillColor: '#9aa6d0', fillI: 0.7 },
   // 电影感：虚空（原版 Skyblock 那座孤零零的小岛：脚下什么都没有，只有星星和方形的月亮）
-  cine_void: { top: '#03060f', horizon: '#141d2e', bottom: '#010205', sun: [-0.42, 0.3, -0.86], sunColor: '#c4d3ef', sunI: 1.6, hemiSky: '#6c7f9c', hemiGround: '#0b0b12', hemiI: 0.75, fogNear: 40, fogFar: 190, stars: 1, glow: 0.4, exposure: 1.4, disc: 1, square: true, fill: [0.4, 0.45, 1], fillColor: '#7d93b8', fillI: 0.45 },
+  cine_void: { top: '#050b1a', horizon: '#1a2640', bottom: '#020308', sun: [0.62, 0.5, 0.6], sunColor: '#c9d7f2', sunI: 2.0, hemiSky: '#7c8fb0', hemiGround: '#0d0e16', hemiI: 0.95, fogNear: 45, fogFar: 200, stars: 1, glow: 0.2, exposure: 1.5, disc: 0, fill: [-0.7, 0.3, 0.6], fillColor: '#8095bd', fillI: 0.55 },
+  // 电影感：清晨顺光（结尾：太阳在镜头这一侧，暖色的天边，岛和人都看得清）
+  cine_morning: { top: '#3d6cab', horizon: '#f0c290', bottom: '#5c5672', sun: [0.4, 0.32, 0.86], sunColor: '#ffd6a6', sunI: 2.6, hemiSky: '#c9d5ee', hemiGround: '#4c3e32', hemiI: 1.0, fogNear: 50, fogFar: 240, stars: 0, glow: 0.5, exposure: 1.08, disc: 1, fill: [-0.5, 0.4, -0.7], fillColor: '#a2b2d8', fillI: 0.45 },
   // 电影感：晴天正午（冷开场的一局起床战争，明快）
   cine_day: { top: '#2a6fd6', horizon: '#9ccaf2', bottom: '#6aa0dc', sun: [0.7, 0.65, -0.3], sunColor: '#fff3df', sunI: 2.8, hemiSky: '#cfe4ff', hemiGround: '#6b5a45', hemiI: 1.2, fogNear: 70, fogFar: 320, stars: 0, glow: 0.3, exposure: 1.0, disc: 1, fill: [-0.7, 0.4, 0.4], fillColor: '#d8e4f6', fillI: 0.4 },
 };

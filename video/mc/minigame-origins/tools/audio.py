@@ -534,6 +534,8 @@ MOOD_PROFILE = {
     'yc': 'melody', 'decline': 'soft', 'remain': 'light', 'hypixel': 'full', 'hypixel2': 'mid', 'china': 'melody',
     'bloom': 'full', 'peak': 'full', 'beyond': 'mid', 'question': 'soft', 'chain': 'build', 'outro': 'finale',
     'lobby': 'mid', 'run': 'full', 'after': 'sparkle',
+    # EP02
+    'skyblock': 'soft', 'plugin': 'build',
 }
 _KS = {}
 
@@ -850,6 +852,50 @@ def sfx(name, dur=None):
             tt += 0.09 * (1 - tt / 1.4) + 0.02
             k += 1
         return out
+    if name == 'shatter':
+        # 玻璃碎：一团很亮的碎噪声 + 几声高音的叮当，落在不同的时间
+        n = int(0.9 * SR)
+        t = tvec(n)
+        out = 0.55 * hp(noise(n), 2500) * np.exp(-t * 14)
+        for k in range(12):
+            i = int(RNG.uniform(0, 0.35) * SR)
+            f = RNG.uniform(2400, 6200)
+            m = int(0.18 * SR)
+            p = np.sin(2 * np.pi * f * tvec(m)) * np.exp(-tvec(m) * 28)
+            out[i:i + m] += p[:n - i] * 0.28
+        return out * 0.8
+    if name == 'chest':
+        # 开箱子：木头吱呀一声（锯齿波音高往下滑）+ 盖子碰到底的一下
+        n = int(0.45 * SR)
+        t = tvec(n)
+        f = 150 - 60 * t / 0.45
+        creak = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + bp(noise(n), 300, 1800) * 0.8
+        x = lp(creak, 1600) * np.minimum(t / 0.02, 1) * np.exp(-t * 6) * 0.35
+        m = int(0.08 * SR)
+        x[int(0.3 * SR):int(0.3 * SR) + m] += 0.5 * lp(noise(m), 900) * np.exp(-tvec(m) * 60)
+        return x
+    if name == 'equip':
+        # 穿铁甲：两声金属的“叮”
+        n = int(0.5 * SR)
+        t = tvec(n)
+        x = np.zeros(n)
+        for dt0, f in ((0.0, 1760), (0.09, 2380)):
+            i = int(dt0 * SR)
+            m = n - i
+            x[i:] += (np.sin(2 * np.pi * f * tvec(m)) + 0.4 * np.sin(2 * np.pi * f * 2.7 * tvec(m))) * np.exp(-tvec(m) * 18) * 0.22
+        x[:int(0.03 * SR)] += hp(noise(int(0.03 * SR)), 3000) * 0.3
+        return x
+    if name == 'fall':
+        # 掉下去：越来越低的风声 + 一条往下滑的音
+        dur = dur or 1.3
+        n = int(dur * SR)
+        k = tvec(n) / dur
+        nz, out = noise(n), np.zeros(n)
+        for i in range(10):
+            a, b = i * n // 10, (i + 1) * n // 10
+            f = 2400 * (0.15 ** (i / 9))
+            out[a:b] = bp(nz, f * 0.6, f * 1.5)[a:b]
+        return (0.6 * out + 0.3 * sweep(620, 110, dur)) * np.sin(np.pi * np.minimum(k * 1.2, 1)) ** 0.5 * (1 - k) * 0.6
     if name == 'off':
         n = int(0.6 * SR)
         return sweep(500, 40, 0.6) * np.exp(-tvec(n) * 3) * 0.5

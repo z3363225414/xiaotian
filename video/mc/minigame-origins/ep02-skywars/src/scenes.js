@@ -311,11 +311,10 @@ function titleWorld() {
       island(v, x + 0.5, y, z + 0.5, r, 440 + sd);
       if (sd === 2 || sd === 6) tree(v, x + Math.round(r * 0.4), y + 1, z - Math.round(r * 0.3), 450 + sd, 4 + (sd % 2));
     }
-    tree(v, -2, 1, -1, 459, 4);
     st.add(buildVoxelMesh(v));
     st.add(decoMesh(scatterDeco(v, 0.5, 0.5, 4, 458, 0.25, (x, z) => Math.abs(x - 1) < 2 && Math.abs(z - 1) < 2).filter(d => d[3] === 0)));
     const chest = makeChest(); at(chest, 1.5, 1, 1.5, 0.5); st.add(chest);
-    const cage = makeCage(Voxels, buildVoxelMesh, 1, 5, 0); st.add(cage);
+    const cage = makeCage(Voxels, buildVoxelMesh, 8, 2, -5); st.add(cage);
     const lamp = lantern(st, 3.2, lampPost(st, 3.2, -0.6, 1.6) + 0.21, -0.6, { i: 5, size: 0.42, d: 9 });
     const motes = new Motes(200, [[-10, 0.5, -14], [10, 9, 12]], { color: '#d6e4ff', size: 0.05, opacity: 0.45, seed: 13 }); st.add(motes);
     const ms = [mistLayer({ y: -5, color: '#2f4256', opacity: 0.55 }), mistLayer({ y: -10, color: '#18222c', opacity: 0.9, repeat: 3, speed: 0.002 })];
@@ -377,23 +376,23 @@ SCENES.skyblock = {
     S.motes.update(t); S.chest.setOpen(0); S.isl2.visible = false;
     const [cx, cz] = [S.I.chest[0] + 0.5, S.I.chest[1] + 0.5];
     if (t < T.tEdge) { at(S.steve, -0.5, 1, -1.5, 0.6); S.steve.pose({ look: [Math.sin(t * 0.5) * 0.4, 0.1] }); }
-    else { at(S.steve, 2.5, 1, -2.2, Math.PI * 0.75); S.steve.pose({ look: [0, 0.6] }); }
+    else { at(S.steve, 2.72, 1, -2.55, Math.PI / 2); S.steve.pose({ look: [0, 0.75] }); }
     if (t < T.tCard) {
       // 很远很远：虚空里一个小点，慢慢推近
       const k = E.inOutSine(prog(t, s.start, T.tCard - s.start + 0.5));
-      st.look([lerp(26, 17, k), lerp(9, 6.5, k), lerp(34, 23, k)], [0, lerp(-1.5, -0.5, k), 0], lerp(26, 30, k));
+      st.look([lerp(26, 17, k), lerp(9, 6.5, k), lerp(34, 23, k)], [-0.5, lerp(2.4, 2.6, k), -0.5], lerp(26, 30, k));
     } else if (t < T.tPins) {
       // 绕着岛慢慢转，岛在画面右边，左边留给日期栏
       const a = lerp(0.55, 0.95, E.inOutSine(prog(t, T.tCard, T.tPins - T.tCard)));
-      st.look([Math.sin(a) * 13, 5.2, Math.cos(a) * 13], [-3.2, 0.6, 0], 34);
+      st.look([Math.sin(a) * 20, 8.0, Math.cos(a) * 20], [-4.2, 2.4, 0], 34);
     } else if (t < T.tEdge) {
       // 正面中景：树在左、箱子在右
       const k = E.inOutSine(prog(t, T.tPins, T.tEdge - T.tPins));
-      st.look([lerp(2.0, 1.4, k), lerp(4.6, 4.2, k), lerp(9.5, 8.5, k)], [-0.4, 0.4, -1.5], 40);
+      st.look([lerp(6.6, 5.8, k), lerp(7.6, 7.2, k), lerp(16.5, 15.2, k)], [0.4, 1.9, -1.0], 40);
     } else if (t < T.tName) {
       // 他站在岛边往下看：从他身后越过肩膀，看脚下什么都没有
       const k = E.inOutSine(prog(t, T.tEdge, T.tName - T.tEdge));
-      st.look([lerp(0.6, 0.2, k), lerp(4.2, 4.6, k), lerp(-4.4, -4.9, k)], [lerp(4.4, 4.9, k), lerp(-3.5, -5, k), lerp(0.6, 1.0, k)], 44);
+      st.look([lerp(10.5, 11.5, k), lerp(-2.2, -2.8, k), lerp(4.5, 5.5, k)], [2.4, lerp(0.9, 0.5, k), -2.2], 34);
     } else {
       // 拉远：一座小岛悬在虚空里，上面写“空岛生存”
       const k = E.outCubic(prog(t, T.tName, s.end - T.tName + 0.5));
@@ -409,9 +408,9 @@ SCENES.skyblock = {
       const [tx, ty] = project(stage, S.I.tree[0] + 0.5, 3.4, S.I.tree[1] + 0.5);
       pin(g, t, wordTime('S03', '一棵树') - 0.1, T.tEdge, tx, ty, '一棵树', 'ONE TREE', { dx: -120, dy: -80, len: 170 });
       const [cx, cy] = project(stage, S.I.chest[0] + 0.5, 1.5, S.I.chest[1] + 0.5);
-      pin(g, t, wordTime('S03', '一个箱子') - 0.1, T.tEdge, cx, cy, '一个箱子', 'ONE CHEST', { dx: 130, dy: -120, len: 200 });
-      const [vx, vy] = project(stage, 0.2, -3.2, -0.5);
-      pin(g, t, wordTime('S03', '虚空') - 0.1, T.tEdge, vx, vy, '虚空', 'THE VOID', { dx: 150, dy: 60, len: 140, size: 34 });
+      pin(g, t, wordTime('S03', '一个箱子') - 0.1, T.tEdge, cx, cy, '一个箱子', 'ONE CHEST', { dx: 120, dy: -90, len: 180 });
+      const [vx, vy] = project(stage, 3.2, -2.6, 0.4);
+      pin(g, t, wordTime('S03', '虚空') - 0.1, T.tEdge, vx, vy, '虚空', 'THE VOID', { dx: 140, dy: 50, len: 120, size: 34 });
     }
     if (t >= T.tName) {
       O.scrim(g, W / 2, 330, 640, 170, env(t, T.tName + 0.2, s.end + 0.3, 0.6, 0.3));
@@ -450,13 +449,13 @@ SCENES.name = {
     if (t < T.tBed) {
       const S = skyblockWorld(), st = S.st;
       S.motes.update(t); S.chest.setOpen(0);
-      at(S.steve, 2.6, 1, -2.0, 2.3); S.steve.pose({ look: [0, -0.05] });
+      at(S.steve, 1.5, 1, -2.0, 2.3); S.steve.pose({ look: [0, -0.05] });
       // 远处的第二座岛从下面升上来
       const k = E.outCubic(prog(t, s.start + 0.1, 1.8));
-      S.isl2.visible = true; S.isl2.position.set(13, lerp(-26, -2, k), -15); S.isl2.rotation.y = 0;
+      S.isl2.visible = true; S.isl2.position.set(12, lerp(-26, 0, k), -16); S.isl2.rotation.y = 0;
       S.alex.pose({ look: [0, 0] });
       const kc = E.inOutSine(prog(t, s.start, T.tBed - s.start));
-      st.look([lerp(-2.2, -2.6, kc), lerp(3.4, 3.6, kc), lerp(3.6, 4.2, kc)], [lerp(10, 12, kc), lerp(-2, 0.5, kc), lerp(-11, -12, kc)], 36);
+      st.look([lerp(5.5, 7.0, kc), lerp(5.0, 5.6, kc), lerp(21, 23, kc)], [lerp(7.5, 8.0, kc), lerp(0.5, 1.2, kc), -6.5], 40);
       return st;
     }
     const S = bedWorld(), st = S.st;
@@ -489,18 +488,19 @@ function warriorsWorld() {
     island(v, 0.5, 0, 0.5, 4.6, 500, { depth: 6 });
     for (const [x, z] of [[-11, -11], [11, -11], [11, 11], [-11, 11]]) island(v, x + 0.5, 0, z + 0.5, 2.2, 501 + x + z, { depth: 3 });
     const teams = WTEAM.map(([team, cx, cz], i) => {
-      // 每队一座 L 形空岛，拐角朝向中岛
+      // 每队一座 L 形空岛；离中岛最近的那一格放一块队伍颜色的羊毛，路就从这里搭出去
       const I = lIsland(v, cx - 3, 0, cz - 3, [3, 0, 1, 2][i]);
-      v.set(I.corner[0], 1, I.corner[1], 'wool_' + team);
       tree(v, I.tree[0], 1, I.tree[1], 510 + i, 4);
-      return { team, cx, cz, I };
+      let near = null;
+      for (let x = cx - 4; x <= cx + 4; x++) for (let z = cz - 4; z <= cz + 4; z++) if (v.get(x, 0, z) === 'grass' && (!near || Math.abs(x) + Math.abs(z) < Math.abs(near[0]) + Math.abs(near[1]))) near = [x, z];
+      v.set(near[0], 1, near[1], 'wool_' + team);
+      return { team, cx, cz, I, near };
     });
-    // 往中岛的四条路：从岛边沿直线往中岛搭
-    const paths = teams.map(({ cx, cz }) => {
+    // 往中岛的四条路：从离中岛最近的那一格沿直线搭过去，碰到中岛为止
+    const paths = teams.map(({ cx, cz, near }) => {
       const dx = -Math.sign(cx), dz = -Math.sign(cz), cells = [];
-      let x = cx, z = cz;
-      while (v.get(x, 0, z)) { x += dx; z += dz; }
-      while (!v.get(x, 0, z) && Math.abs(x) + Math.abs(z) > 2) { cells.push([x, z]); x += dx; z += dz; }
+      let x = near[0] + dx, z = near[1] + dz;
+      while (!v.get(x, 0, z) && cells.length < 20) { cells.push([x, z]); x += dx; z += dz; }
       return cells;
     });
     st.add(buildVoxelMesh(v));
@@ -541,12 +541,11 @@ SCENES.warriors = {
     // 四条路：W02 “搭路”起同时往中岛搭（每条路各自匀速）
     S.bridges.forEach(list => list.forEach((m, k) => { const kk = prog(t, T.tBuild + 0.1 + k * (1.6 / list.length), 0.08); m.visible = kk > 0; m.scale.setScalar(0.7 + 0.3 * E.outBack(kk)); }));
     S.players.forEach(({ p, tm, i, j }) => {
-      const [cx, cz] = tm.I.corner, dir = [-Math.sign(tm.cx), -Math.sign(tm.cz)], ry = Math.atan2(dir[0], dir[1]);
+      const [cx, cz] = tm.near, dir = [-Math.sign(tm.cx), -Math.sign(tm.cz)], ry = Math.atan2(dir[0], dir[1]);
       // 每队第一个人沿路往中岛走；第二个人守在岛上
       if (j === 0 && t > T.tBuild) {
         const n = S.paths[i].length, k = clamp((t - T.tBuild - 0.1) / 1.6);
-        const [sx, sz] = S.paths[i][0];
-        at(p, sx + 0.5 + dir[0] * (k * n - 1.5), 1, sz + 0.5 + dir[1] * (k * n - 1.5), ry);
+        at(p, cx + 0.5 + dir[0] * (k * n - 0.3), 1, cz + 0.5 + dir[1] * (k * n - 0.3), ry);
         p.pose({ walk: t * 9, walkAmt: k < 1 ? 0.6 : 0, look: [0, 0.3] });
         // 黄队那个人在中岛边上被打下虚空
         if (i === 3 && t > T.tFall) {
@@ -565,7 +564,7 @@ SCENES.warriors = {
     } else if (t < T.tEq) {
       // 战术俯视：四条路一起往中间搭
       const k = E.inOutSine(prog(t, T.tTop, T.tEq - T.tTop));
-      st.look([lerp(-1, 1, k), 40, lerp(9, 8, k)], [0.5, 0, 0.5], 40);
+      st.look([lerp(-1, 1, k), 60, lerp(12, 11, k)], [0.5, 0, 0.5], 40);
     } else {
       const a = 2.2 + 0.4 * E.inOutSine(prog(t, T.tEq, s.end - T.tEq));
       st.look([Math.sin(a) * 30, 14, Math.cos(a) * 30], [0, 0, 0], 40);
@@ -577,17 +576,17 @@ SCENES.warriors = {
     const T = warT();
     if (t < T.tTop) {
       dateline(g, t, s.start + 0.2, wordTime('W01', '四座空岛') - 0.1, { kicker: 'PLANET MINECRAFT · SWIPESHOT', date: '2013.03', caption: '发布 Skyblock Warriors', y: 420 });
-      const t0 = wordTime('W01', '四座空岛') - 0.15;
-      O.scrim(g, W / 2, 480, 760, 220, env(t, t0, T.tTop + 0.1, 0.5, 0.3));
-      O.filmText(g, t, t0, T.tTop + 0.1, 'Skyblock Warriors', W / 2, 470, { size: 104, weight: 900, spacing: 4, spread: 16, fout: 0.3 });
+      const t0 = wordTime('W01', '四座空岛') - 0.15, aS = env(t, t0, T.tTop + 0.1, 0.5, 0.3);
+      O.scrim(g, W / 2, 340, 820, 210, aS); O.scrim(g, W / 2, 340, 620, 150, aS);
+      O.filmText(g, t, t0, T.tTop + 0.1, 'Skyblock Warriors', W / 2, 330, { size: 104, weight: 900, spacing: 4, spread: 16, fout: 0.3 });
       [['四座空岛', -330], ['四支队伍', 0], ['一个赢家', 330]].forEach(([w, dx]) => {
-        O.filmText(g, t, wordTime('W01', w) - 0.05, T.tTop + 0.1, w, W / 2 + dx, 560, { size: 40, weight: 600, spacing: 6, spread: 10, fin: 0.5, blurIn: 5, color: O.COL.brass, fout: 0.3 });
+        O.filmText(g, t, wordTime('W01', w) - 0.05, T.tTop + 0.1, w, W / 2 + dx, 420, { size: 40, weight: 600, spacing: 6, spread: 10, fin: 0.5, blurIn: 5, color: O.COL.brass, fout: 0.3 });
       });
-      O.kicker(g, '4 SKYBLOCKS  ·  4 TEAMS  ·  1 WINNER', W / 2, 610, env(t, wordTime('W01', '一个赢家') + 0.2, T.tTop + 0.1, 0.5, 0.3), { size: 20, spacing: 8 });
+      O.kicker(g, '4 SKYBLOCKS  ·  4 TEAMS  ·  1 WINNER', W / 2, 468, env(t, wordTime('W01', '一个赢家') + 0.2, T.tTop + 0.1, 0.5, 0.3), { size: 20, spacing: 8, color: O.COL.bone });
     } else if (t < T.tEq) {
       const S = warriorsWorld();
       // 三个标注：搭路（红队的路）、抢装备（中岛的箱子）、打下虚空（黄队掉下去的那个人）
-      const [bx, by] = project(stage, 0.5, 1, -9.5);
+      const rp = S.paths[0][Math.floor(S.paths[0].length / 2)] || [0, -9], [bx, by] = project(stage, rp[0] + 0.5, 1, rp[1] + 0.5);
       pin(g, t, T.tBuild, T.tEq, bx, by, '搭路', 'BRIDGE', { dx: 120, dy: -90, len: 130, size: 34 });
       const [cx, cy] = project(stage, 2.5, 1.5, 1.5);
       pin(g, t, T.tGear, T.tEq, cx, cy, '抢装备', 'LOOT', { dx: 170, dy: 40, len: 150, size: 34 });
@@ -765,9 +764,9 @@ SCENES.hypixel = {
       const k = E.inOutSine(prog(t, T.tCount, T.tRule - T.tCount));
       st.look([lerp(-12, -9, k), lerp(9, 8, k), lerp(26, 24, k)], [0, 0.5, 6], 36);
     } else if (t < T.tTop) {
-      // 先看自家岛的箱子，再转向中岛
-      const k = E.inOutCubic(prog(t, T.tMid - 0.5, 1.0));
-      st.look([lerp(5.5, 6.5, k), lerp(4.0, 7.5, k), lerp(23.5, 9.5, k)], [lerp(1.6, 0.3, k), lerp(1.4, 1.2, k), lerp(17.5, -2, k)], lerp(36, 40, k));
+      // 自家岛在近处、中岛在后面，一个镜头里两处都标出来
+      const k = E.inOutSine(prog(t, T.tRule, T.tTop - T.tRule));
+      st.look([lerp(4.5, 3.5, k), lerp(7.0, 8.0, k), lerp(27, 26, k)], [lerp(0.8, 0.6, k), 0.8, lerp(9.0, 8.0, k)], 40);
     } else {
       const k = E.inOutSine(prog(t, T.tTop, s.end - T.tTop + 0.4));
       st.look([lerp(8, 26, k), lerp(9, 24, k), lerp(14, 34, k)], [0, lerp(0.8, -1, k), 0], 40);
@@ -790,9 +789,9 @@ SCENES.hypixel = {
     } else if (t < T.tTop) {
       const S = hypixelWorld(), h = S.spots[0];
       const [hx, hy] = project(stage, h.x + 1.5, 1.6, h.z + 0.5);
-      pin(g, t, T.tRule + 0.2, T.tMid - 0.4, hx, hy, '自家岛 · 先开箱', 'YOUR ISLAND', { dx: 140, dy: -120, len: 250, size: 34 });
-      const [mx, my] = project(stage, 0.5, 2.2, -3.5);
-      pin(g, t, T.tMid + 0.3, T.tTop + 0.2, mx, my, '中岛 · 装备最好', 'MIDDLE ISLAND', { dx: 150, dy: -120, len: 260, size: 34 });
+      pin(g, t, T.tRule + 0.1, T.tTop + 0.2, hx, hy, '自家岛 · 先开箱', 'YOUR ISLAND', { dx: 150, dy: -90, len: 250, size: 34 });
+      const [mx, my] = project(stage, -0.5, 1.6, -3.5);
+      pin(g, t, T.tMid, T.tTop + 0.2, mx, my, '中岛 · 装备最好', 'MIDDLE ISLAND', { dx: -150, dy: -80, len: 260, size: 34 });
     } else {
       O.scrim(g, W / 2, 470, 760, 200, env(t, T.tTop + 0.2, s.end + 0.3, 0.6, 0.3));
       O.filmText(g, t, T.tTop + 0.2, s.end + 0.3, 'Hypixel 最受欢迎的游戏之一', W / 2, 490, { size: 64, weight: 900, spacing: 6, spread: 12, fin: 0.7 });
@@ -812,7 +811,6 @@ function lanternField() {
     spots.forEach(([x, y, z, r], i) => island(v, x + 0.5, y, z + 0.5, r, 701 + i, { depth: 4 }));
     // 近处那座岛：一只空笼子 + 一个箱子
     st.add(buildVoxelMesh(v));
-    const cage = makeCage(Voxels, buildVoxelMesh, 0, 5, 0); st.add(cage);
     const chest = makeChest(); at(chest, 2.5, 1, 1.5, -0.4); st.add(chest);
     const lamps = spots.map(([x, y, z], i) => {
       const lx = x + 1.6, lz = z - 1.2;
@@ -919,7 +917,7 @@ function chainWorld() {
     for (let x = X(0); x <= X(4); x++) if (!v.get(x, 0, 0)) v.set(x, 0, 0, 'planks');
     st.add(buildVoxelMesh(v));
     const c0 = makeChest(); at(c0, I0.chest[0] + 0.5, 1, I0.chest[1] + 0.5, Math.PI); st.add(c0);
-    const cage = makeCage(Voxels, buildVoxelMesh, X(2), 4, 0); st.add(cage);
+    const cage = makeCage(Voxels, buildVoxelMesh, X(2), 1, 0); st.add(cage);
     const trophy = makeTrophy(); trophy.position.set(X(3) + 0.5, 1, -1.5); st.add(trophy);
     const lamp = lantern(st, X(4) + 1.6, lampPost(st, X(4) + 1.6, -1.2, 1.6) + 0.18, -1.2, { i: 6, size: 0.36, d: 10, glow: 2.4, color: '#ff8a4a' });
     const ms = [mistLayer({ y: -7, color: '#e0a080', opacity: 0.5 }), mistLayer({ y: -13, color: '#4a3a46', opacity: 0.85, repeat: 3, speed: 0.002 })];
@@ -928,15 +926,53 @@ function chainWorld() {
   });
 }
 function endT() { return { tChain: L('F03').start - 0.15, tBuild: L('F05').start - 0.1, tCard: L('F07').start - 0.2 }; }
+// 结尾的地图：和冷开场同一张图（同样的种子），但每座岛单独一个模型，可以一座一座升起来
+function endWorld() {
+  return once('end', () => {
+    const st = new Stage({ preset: 'cine_morning', focus: [0.5, 0, 9], shadowSpan: 30 });
+    const all = new Voxels();
+    const vc = new Voxels(); island(vc, 0.5, 0, 0.5, 6.2, 900, { depth: 8 }); tree(vc, -4, 1, 3, 950, 4);
+    island(all, 0.5, 0, 0.5, 6.2, 900, { depth: 8 });
+    const mid = new THREE.Group(); mid.add(buildVoxelMesh(vc)); st.add(mid);
+    const spots = [];
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI / 2 + i * Math.PI / 4, x = Math.round(Math.cos(a) * 17), z = Math.round(Math.sin(a) * 17);
+      const v = new Voxels(); island(v, x + 0.5, 0, z + 0.5, 3.3, 901 + i, { depth: 5 });
+      if (i === 0) island(all, x + 0.5, 0, z + 0.5, 3.3, 901 + i, { depth: 5 });
+      if (i % 2 === 1) tree(v, x + Math.round(Math.cos(a + 1.6) * 2), 1, z + Math.round(Math.sin(a + 1.6) * 2), 920 + i, 4);
+      const g = new THREE.Group(); g.add(buildVoxelMesh(v)); st.add(g);
+      spots.push({ x, z, a, g });
+    }
+    let z0 = 17; while (all.get(0, 0, z0 - 1)) z0--;
+    let z1 = 0; while (all.get(0, 0, z1 + 1)) z1++;
+    const bridge = [];
+    for (let z = z0 - 1; z > z1; z--) { const m = blockMesh('planks', 1); m.position.set(0.5, 0.5, z + 0.5); m.visible = false; st.add(m); bridge.push(m); }
+    const cage = makeCage(Voxels, buildVoxelMesh, 0, 5, 17); st.add(cage);
+    const hero = makePlayer({ classic: 'steve' }); st.add(hero);
+    const plank = blockMesh('planks', 0.3);
+    const chest = makeChest(); at(chest, 2.5, 1, 18.5, -Math.PI / 2); spots[0].g.add(chest.group);
+    const ms = mists(st, '#ffffff', '#b8a8c8', 0.25, 0.6);
+    return { st, mid, spots, bridge, z0, cage, hero, plank, mists: ms };
+  });
+}
+function endT2() {
+  const T = endT(), f5 = L('F05'), i1 = f5.sub.indexOf('一座，一座');
+  const w = n => f5.start + (f5.end - f5.start) * ([...f5.sub.slice(0, i1 + n)].length / [...f5.sub].length);
+  const t1 = w(0), t2 = w(3), tMid = wordTime('F05', '连成了') - 0.1;
+  const tIsl = [0, t1, t2, ...Array.from({ length: 5 }, (_, k) => t2 + 0.35 + k * ((tMid - t2 - 0.5) / 5))];
+  const tCageShot = L('F06').start - 0.1, tBreak = wordTime('F06', '每局开场') + 0.1, tB0 = wordTime('F06', '一格一格') - 0.25;
+  return { tIsl, tMid, tCageShot, tBreak, tB0, dt: Math.max(0.22, (T.tCard - 0.3 - tB0) / 13) };
+}
 // 结尾的天亮版地图（复用冷开场的地图，换成日出的光）
 SCENES.ending = {
   cuts() { const T = endT(); return [T.tChain, { t: T.tBuild, style: 'dip' }, { t: T.tCard, style: 'dip' }]; },
   cues(s) {
     const T = endT(), c = [{ t: s.start, sfx: 'score', name: 'question' }, { t: T.tChain, sfx: 'score', name: 'chain' }];
     CHAIN.forEach(([w, , , id]) => c.push({ t: wordTime(id, w), sfx: 'pluck' }));
-    const tB = T.tBuild + 1.1;
-    c.push({ t: tB, sfx: 'shatter' });
-    for (let i = 0; i < 10; i++) c.push({ t: tB + 1.0 + i * 0.36, sfx: 'place' });
+    const E2 = endT2(), S = endWorld();
+    E2.tIsl.slice(1).forEach(t => c.push({ t, sfx: 'rise' }));
+    c.push({ t: E2.tMid, sfx: 'swell', dur: 1.0 }, { t: E2.tBreak, sfx: 'shatter' });
+    S.bridge.forEach((m, i) => { const t = E2.tB0 + i * E2.dt; if (t < T.tCard) c.push({ t, sfx: 'place' }); });
     c.push({ t: T.tCard, sfx: 'score', name: 'outro' });
     return c;
   },
@@ -947,7 +983,7 @@ SCENES.ending = {
       st.setPreset('cine_void'); S.motes.update(t); S.isl2.visible = false; S.chest.setOpen(0);
       at(S.steve, -0.5, 1, -1.5, 0.6); S.steve.pose({ look: [0, 0.1] });
       const k = E.inOutSine(prog(t, s.start, T.tChain - s.start));
-      st.look([lerp(9, 7, k), lerp(4, 3.5, k), lerp(10, 8, k)], [0, lerp(1.5, 1.2, k), 0], 34);
+      st.look([lerp(13, 11, k), lerp(5.5, 5.0, k), lerp(15, 13, k)], [-0.5, lerp(3.0, 2.8, k), -0.5], 40);
       return st;
     }
     if (t < T.tBuild) {
@@ -960,28 +996,38 @@ SCENES.ending = {
       st.look([x + 3, 5.5, 15], [x, 1.2, 0], 36);
       return st;
     }
-    // 天亮了：他在笼子里，笼子碎，落到岛上，一格一格搭向中岛
-    const S = arenaWorld(), st = S.st;
-    st.setPreset('cine_dawn'); S.mists.forEach(m => m.update(t));
-    const tB = T.tBuild + 1.1, P = S.hero;
-    S.cages.forEach((c, i) => { c.visible = i === 0 && t < tB; });
-    S.cagers.forEach(({ p }) => { p.group.visible = false; });
-    S.foe.group.visible = false; S.loot.forEach(m => { m.visible = false; }); S.chest.setOpen(0);
-    P.showArmor(0);
-    const nB = 10, dt = 0.36, t0 = tB + 1.0;
-    S.bridge.forEach((m, i) => { const k = prog(t, t0 + i * dt, 0.08); m.visible = i < nB && k > 0; m.scale.setScalar(0.7 + 0.3 * E.outBack(k)); });
-    if (t < t0) {
-      const k = clamp((t - tB) / 0.5);
-      P.hold(null); at(P, HERO_SPAWN[0], t < tB ? 6 : 6 - 5 * k * k, HERO_SPAWN[2], Math.PI);
-      P.pose({ look: [0, t < tB ? 0 : 0.2] });
+    // 清晨：一开始只有他那一座岛（他在笼子里）；“一座，一座”周围的岛升起来，“连成了”中岛升起来
+    // “就像每局开场”笼子碎，他落到岛上；“一格一格”搭向中岛
+    const S = endWorld(), st = S.st, P = S.hero, E2 = endT2();
+    S.mists.forEach(m => m.update(t));
+    S.spots.forEach((sp, i) => { const k = i === 0 ? 1 : E.outCubic(prog(t, E2.tIsl[i], 0.8)); sp.g.visible = k > 0.01; sp.g.position.y = (1 - k) * -16; });
+    { const k = E.outCubic(prog(t, E2.tMid, 1.0)); S.mid.visible = k > 0.01; S.mid.position.y = (1 - k) * -20; }
+    S.cage.visible = t < E2.tBreak;
+    const nB = S.bridge.length, dt = E2.dt;
+    S.bridge.forEach((m, i) => { const k = prog(t, E2.tB0 + i * dt, 0.08); m.visible = k > 0; m.scale.setScalar(0.7 + 0.3 * E.outBack(k)); });
+    if (t < E2.tB0) {
+      const k = clamp((t - E2.tBreak) / 0.5);
+      P.hold(null); at(P, HERO_SPAWN[0], t < E2.tBreak ? 6 : 6 - 5 * k * k, HERO_SPAWN[2], Math.PI);
+      P.pose({ look: [0, t < E2.tBreak ? -0.05 : 0.3] });
     } else {
-      const z = S.z0 + 0.2 - clamp((t - t0) / dt + 0.4, 0, nB);
+      const z = S.z0 + 0.2 - clamp((t - E2.tB0) / dt + 0.4, 0, nB);
       P.hold(S.plank); at(P, 0.5, 1, z, Math.PI);
-      P.pose({ walk: t * 8, walkAmt: 0.5, lean: 0.12, look: [0, 0.45], swing: t < t0 + nB * dt ? ((t - t0) / dt) % 1 : null });
+      P.pose({ walk: t * 8, walkAmt: t < E2.tB0 + nB * dt ? 0.5 : 0, lean: 0.12, look: [0, 0.45] });
+      if (t < E2.tB0 + nB * dt) P.armR.rotation.x = -0.75 - 0.45 * Math.sin(Math.PI * (((t - E2.tB0) / dt) % 1));
     }
-    const k = E.inOutSine(prog(t, T.tBuild, T.tCard - T.tBuild));
-    const zc = t < t0 ? 17.5 : S.z0 + 0.2 - clamp((t - t0) / dt + 0.4, 0, nB);
-    st.look([lerp(4.2, 3.6, k), lerp(5.6, 3.6, k), zc + lerp(5.0, 6.2, k)], [0.5, lerp(5.2, 1.4, k), zc - 6], 38);
+    if (t < E2.tCageShot) {
+      // 高处的全景：岛一座一座升起来
+      const k = E.inOutSine(prog(t, T.tBuild, E2.tCageShot - T.tBuild));
+      st.look([lerp(18, 14, k), lerp(17, 20, k), lerp(42, 40, k)], [0, lerp(1, 0, k), lerp(9, 4, k)], 40);
+    } else if (t < E2.tB0) {
+      // 他在笼子里 → 笼子碎 → 落地
+      const kf = clamp((t - E2.tBreak) / 0.5), y = t < E2.tBreak ? 6 : 6 - 5 * kf * kf, ky = E.inOutCubic(prog(t, E2.tBreak, 0.8));
+      st.look([6.4 - 1.4 * ky, 7.6 - 3.4 * ky, 23.4 - 1.0 * ky], [-0.6 * (1 - ky) + 0.5 * ky, 6.0 * (1 - ky) + (y + 0.9) * ky, 12.5 * (1 - ky) + 16.5 * ky], 34);
+    } else {
+      // 一格一格搭向中岛：侧前方跟拍
+      const z = S.z0 - clamp((t - E2.tB0) / dt + 0.4, 0, nB);
+      st.look([4.8, 2.6, z - 3.4], [0.5, 1.6, z + 0.8], 38);
+    }
     return st;
   },
   overlay(g, t, s, stage) {

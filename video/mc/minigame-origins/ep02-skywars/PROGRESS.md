@@ -42,7 +42,7 @@
 - [x] 史料检索 → `facts.md`（18 条时间线 + 没采用的说法；SkyWars 插件仓库的提交记录做了一手核对）
 - [x] 分镜旁白 → `script.json`（9 个场景、39 句，约 1200 字；故事线见下）
 - [ ] 配音 → `data/timeline.json`、`out/subtitles.srt`
-- [ ] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制）
+- [x] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制；新增箱子、玻璃笼、可穿脱的铁甲；逐场景截图检查过两三轮）
 - [ ] 音效点、混音 → `assets/audio/mix.m4a`
 - [ ] 封面 → `out/cover.png`、`out/cover-4x3.png`
 - [ ] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`
@@ -59,5 +59,28 @@ china（2017.07 Hypixel 中国版首批就有空岛战争；天空战争/岛屿�
 
 ## 下一步
 
-配音：装 sherpa-onnx，下载 ZipVoice 和 SenseVoice 模型（GitHub Releases），在 `tools/tts.py` 里加 zipvoice 引擎，
-用 EP01 的 `narrator_ref.wav` 做参考音色，合成后回听校对，生成 `data/timeline.json`。
+1. 配音：`python3 tools/tts.py ep02-skywars`（模型在 `models/`，下载方法见本文件“环境”一节）。每句念 4 遍挑回听最准的一遍；
+   念完把 `data/narration.flac` 提交（data/*.wav 不进仓库）。H01、P03 两句英文专名念得不太准，可以换 `take` 重念。
+2. 用真实时间轴再截一轮图检查（`node tools/render.mjs ep02-skywars stills ...`）。
+3. `node tools/render.mjs ep02-skywars cues` → `python3 tools/audio.py ep02-skywars` → `node tools/render.mjs ep02-skywars cover`。
+4. 分段渲染（可断点续做，每段 20 秒渲完就提交推送）：
+   `COMMIT=1 tools/render_parts.sh ep02-skywars`。中途断了，重新运行同一条命令即可从缺的那段接着来。
+5. 抽帧联系表检查：`node tools/render.mjs ep02-skywars sheet 36`；补 `publish.md` 的章节时间点；更新系列 README。
+
+## 环境（新会话要先装好）
+
+```bash
+pip install "sherpa-onnx>=1.12" numpy soundfile scipy fonttools brotli
+cd video/mc/minigame-origins/models    # 不进仓库（.gitignore）
+R=https://github.com/k2-fsa/sherpa-onnx/releases/download
+curl -LO $R/tts-models/sherpa-onnx-zipvoice-distill-zh-en-emilia.tar.bz2
+curl -LO $R/tts-models/sherpa-onnx-zipvoice-distill-int8-zh-en-emilia.tar.bz2   # 只用它的 lexicon.txt
+curl -LO $R/vocoder-models/vocos_24khz.onnx
+curl -LO $R/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.tar.bz2
+for f in *.tar.bz2; do tar xjf $f && rm $f; done
+cd sherpa-onnx-zipvoice-distill-zh-en-emilia && ln -sf text_encoder.onnx encoder.onnx && ln -sf fm_decoder.onnx decoder.onnx \
+  && cp ../sherpa-onnx-zipvoice-distill-int8-zh-en-emilia/lexicon.txt .
+```
+
+字体原文件（重新裁剪字体时才需要）：Noto Sans/Serif SC 从 `raw.githubusercontent.com/notofonts/noto-cjk/main/{Sans,Serif}/SubsetOTF/SC/` 下载，
+Fusion Pixel 从 `github.com/TakWolf/fusion-pixel-font/releases`（用的 2026.09.25 版 12px proportional）。
