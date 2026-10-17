@@ -5,7 +5,7 @@
 | 集数 | 主题 | 成片 | 时长 |
 |------|------|------|------|
 | EP01 | 起床战争（Bed Wars）的由来 | [`ep01-bedwars/out/ep01-bedwars-1080p.mp4`](ep01-bedwars/out/ep01-bedwars-1080p.mp4) | 4:32 |
-| EP02 | 空岛战争（SkyWars）的起源 | [`ep02-skywars/out/ep02-skywars-1080p.mp4`](ep02-skywars/out/ep02-skywars-1080p.mp4) | （制作中） |
+| EP02 | 空岛战争（SkyWars）的起源 | [`ep02-skywars/out/ep02-skywars-1080p.mp4`](ep02-skywars/out/ep02-skywars-1080p.mp4) | 3:24 |
 
 EP02 的史实核查表在 [`ep02-skywars/facts.md`](ep02-skywars/facts.md)，制作进度和断点续做的步骤在 [`ep02-skywars/PROGRESS.md`](ep02-skywars/PROGRESS.md)。
 EP02 的旁白沿用 EP01 设计出来的那个声音：制作环境下载不了 HuggingFace 上的 Qwen3-TTS，改用 GitHub 上能下载的 ZipVoice（sherpa-onnx）做零样本合成，

@@ -62,9 +62,11 @@ git remote add origin <新仓库地址> && git push -u origin main
 - [x] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制；新增箱子、玻璃笼、可穿脱的铁甲；按最终时间轴逐场景截图检查过）
 - [x] 音效点、混音 → `data/cues.json`（144 个）、`assets/audio/mix.m4a`（-14.9 LUFS）
 - [x] 封面 → `out/cover.png`、`out/cover-4x3.png`；联系表 `out/contact-sheet.jpg`
-- [ ] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`（分段渲染中，渲完的段在 `out/parts/`，每段渲完就提交）
+- [x] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`（11 段 × 20 秒分段渲染后拼接；6118 帧，约 62 MB）
 - [x] `publish.md`（标题、简介、出处、章节时间点、标签）
-- [ ] 成片抽帧检查、README 去掉“渲染中”的提示
+- [x] 成片检查：画面 203.93 秒、声音 203.93 秒；结尾配乐是渐弱的，按画面长度裁掉的 0.5 秒尾巴约 -59 dB（近乎无声）；
+  均匀抽 24 帧拼联系表逐张看过，场景、字幕、字卡都对
+- [ ] 推送到独立仓库 `z3363225414/mc-minigame-origins-ep02-skywars`（等用户在 GitHub 上建好空仓库）
 
 ## 故事线（script.json）
 
@@ -77,16 +79,15 @@ china（2017.07 Hypixel 中国版首批就有空岛战争；天空战争/岛屿�
 
 ## 下一步
 
-1. 分段渲染（可断点续做）：
-   ```bash
-   COMMIT=1 WORKERS=3 GIT_TRAILERS="Co-Authored-By: ..." tools/render_parts.sh ep02-skywars
-   ```
-   每段 20 秒（600 帧），共 11 段，3 个渲染进程一段约 7 分钟（每秒 1.3～1.7 帧）；每段编码完就提交到 `out/parts/`，有 `origin` 时同时推送。
-   中途断了，重新运行同一条命令：已有的段跳过（没提交上的会补交），从缺的那段接着渲染，全部完成后自动拼接、混入音轨。
-   注意：改了配音、时间轴或画面，就要先删掉 `out/parts/` 重来，否则新旧画面会拼在一起。
-2. 成片检查：`ffprobe` 看音画时长是否一致，抽几帧看画面；没问题就提交 `out/ep02-skywars-1080p.mp4`，
-   从仓库里删掉 `out/parts/`（成片替代了它们，历史提交里仍保留）。
-3. `README.md` 里去掉“正在分段渲染”那条提示。
+片子已经做完。剩下的只有搬家：
+
+1. 用户在 GitHub 上建好空仓库 `z3363225414/mc-minigame-origins-ep02-skywars`、给 Claude GitHub App 授权后：
+   `add_repo`（access=push）→ 把独立仓库推到它的 `main` 分支（本地没有独立仓库，就按文件开头的导出步骤从 xiaotian 分支重建）。
+2. 推完问用户要不要删掉 xiaotian 仓库里的临时备份分支 `claude/dazzling-newton-vr4g4r`。
+
+以后要改片子（比如改一句旁白）：改 `script.json` → `python3 tools/tts.py ep02-skywars`（只重念改过的句子）→
+`node tools/render.mjs ep02-skywars cues` → `python3 tools/audio.py ep02-skywars` → 删掉 `out/parts/` →
+`COMMIT=1 WORKERS=3 tools/render_parts.sh ep02-skywars`（每段 20 秒，可断点续做，渲完自动拼接）。
 
 ## 环境（新会话要先装好）
 

@@ -6,9 +6,9 @@
 
 | 成片 | 时长 | 规格 |
 |------|------|------|
-| [`ep02-skywars/out/ep02-skywars-1080p.mp4`](ep02-skywars/out/ep02-skywars-1080p.mp4) | 3:24 | 1080p30，2.39:1 宽银幕构图，H.264 + AAC |
+| [`ep02-skywars/out/ep02-skywars-1080p.mp4`](ep02-skywars/out/ep02-skywars-1080p.mp4) | 3:24 | 1080p30，2.39:1 宽银幕构图，H.264 + AAC，约 62 MB |
 
-> 成片正在分段渲染，渲完的段在 `ep02-skywars/out/parts/`。制作进度和断点续做的步骤见 [`ep02-skywars/PROGRESS.md`](ep02-skywars/PROGRESS.md)。
+制作过程和断点续做的步骤见 [`ep02-skywars/PROGRESS.md`](ep02-skywars/PROGRESS.md)。
 
 ## 这一期讲了什么
 
@@ -30,7 +30,7 @@
 | `ep02-skywars/data/timeline.json` | 时间轴：每句的真实时长决定画面节奏 |
 | `ep02-skywars/data/cues.json` | 音效和配乐提示点，从场景代码导出 |
 | `ep02-skywars/assets/audio/mix.m4a` | 配乐 + 音效 + 旁白的混音（-15 LUFS） |
-| `ep02-skywars/out/` | 封面（`cover.png` 16:9、`cover-4x3.png` 4:3）、CC 字幕 `subtitles.srt`、联系表、分段渲染 `parts/`、成片 |
+| `ep02-skywars/out/` | 成片、封面（`cover.png` 16:9、`cover-4x3.png` 4:3）、CC 字幕 `subtitles.srt`、联系表 |
 | [`ep02-skywars/publish.md`](ep02-skywars/publish.md) | B 站标题、简介、出处、章节时间点、标签 |
 | [`ep02-skywars/PROGRESS.md`](ep02-skywars/PROGRESS.md) | 制作进度、断点续做的步骤、环境准备 |
 | `tools/` | 制作工具：配音 `tts.py`、混音 `audio.py`、渲染 `render.mjs`、分段渲染 `render_parts.sh`、字体裁剪 `subset_font.py` 等 |
