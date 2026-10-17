@@ -10,7 +10,7 @@
     "guidance": 3.0,
     "speed": 0.85,
     "candidates": 4,
-    "replace": { "Hypixel": "Hi pixel", "Noobcrew": "Noob crew", "Skyblock": "Sky block" },
+    "replace": { "Hypixel": "嗨皮克斯", "Noobcrew": "Noob crew", "Skyblock": "Sky block" },
     "tighten": {
       "longest": 0.55,
       "keep": 0.42,
@@ -69,7 +69,7 @@
         { "id": "W01", "sub": "2013年3月，地图作者 SwipeShot 发布了 Skyblock Warriors：四座空岛，四支队伍，只有一个赢家。" },
         { "id": "W02", "sub": "每队从自己的空岛出发，搭路去中间抢装备，再把对手打下虚空。" },
         { "id": "W03", "sub": "说白了，就是把空岛生存，改成了一场 PvP。" },
-        { "id": "W04", "sub": "按作者的说法，这张图上过 Reddit 我的世界版块的首页，也有不少 YouTube 作者拍了视频。" },
+        { "id": "W04", "sub": "按作者的说法，这张图上过 Reddit 我的世界版块的首页，还有几位挺有名的 YouTube 作者拍了视频。" },
         { "id": "W05", "sub": "一个月后，他在插件论坛发帖：有没有人，能把它做成服务器插件？" }
       ]
     },
@@ -80,7 +80,7 @@
       "lines": [
         { "id": "P01", "sub": "2013年7月，一个开源插件开始编写，名字就叫 SkyWars。" },
         { "id": "P02", "sub": "它的说明里写着：这是一个让 Skyblock Warriors 自动运行的插件。" },
-        { "id": "P03", "sub": "SkyWars，正是 Skyblock Warriors 的缩写。", "gap": 0.35 },
+        { "id": "P03", "sub": "SkyWars，正是 Skyblock Warriors 的缩写。", "gap": 0.35, "take": 1 },
         { "id": "P04", "sub": "从这以后，谁都能在自己的服务器上，开一局空岛战争。" }
       ]
     },
@@ -101,7 +101,7 @@
       "tail": 0.3,
       "lines": [
         { "id": "N01", "sub": "2017年7月，Hypixel 随中国版入驻国内，首批上线的游戏里，就有空岛战争。" },
-        { "id": "N02", "sub": "单挑、组队、超级……据当时的游戏媒体介绍，它是中国版 Hypixel 上人气很高的小游戏。" },
+        { "id": "N02", "sub": "单挑、组队、超级……据当时的游戏媒体介绍，它是中国版 Hypixel 上人气较高的小游戏。" },
         { "id": "N03", "sub": "这个玩法在中文里有过好几个名字：天空战争、岛屿战争……", "gap": 0.3 },
         { "id": "N04", "sub": "叫开了的，是“空岛战争”——正好和“空岛生存”凑成一对。" },
         { "id": "N05", "sub": "2020年，Hypixel 中国版停运；可那时，空岛战争早已开遍了大大小小的服务器。" }

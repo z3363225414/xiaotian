@@ -882,7 +882,7 @@ SCENES.china = {
       ['单挑', '组队', '超级'].forEach((w, i) => {
         O.filmText(g, t, wordTime('N02', w) - 0.05, T.tNames, w, 220 + i * 210, 700, { size: 52, weight: 900, spacing: 6, spread: 10, fin: 0.5, blurIn: 5, fout: 0.3 });
       });
-      O.kicker(g, '据当时的游戏媒体介绍 · 人气很高', 150, 780, env(t, wordTime('N02', '据当时'), T.tNames, 0.5, 0.3), { align: 'left', size: 24, spacing: 4, color: O.COL.brass });
+      O.kicker(g, '据当时的游戏媒体介绍 · 人气较高', 150, 780, env(t, wordTime('N02', '据当时'), T.tNames, 0.5, 0.3), { align: 'left', size: 24, spacing: 4, color: O.COL.brass });
     } else if (t < T.tEnd) {
       // 中文名
       const tA = wordTime('N03', '天空战争') - 0.05, tB = wordTime('N03', '岛屿战争') - 0.05, fade = E.inOutCubic(prog(t, T.tPair, 0.6));
@@ -1056,15 +1056,17 @@ SCENES.ending = {
 };
 
 // =================================================================== 封面（不加黑边）
-// 取冷开场里笼子刚碎的那一刻：玻璃碎片在空中，主角往下落，远处是中岛；左边压暗写大字
-const coverFrame = () => { const T = coldT(); return SCENES.cold.frame(T.tBreak + 0.12, TL.scenes[0]); };
+// 取冷开场里一剑把对手打出岛边的那一刻：对手飞在半空、身后是虚空，主角握剑站在岛上；左边压暗写大字
+// window.__coverCam = { t, pos, target, fov } 可以临时换取景（挑封面构图时用）
+const coverFrame = (dt = 0.3) => { const T = coldT(), o = window.__coverCam; return SCENES.cold.frame(o ? o.t : T.tKnock + dt, TL.scenes[0]); };
+const coverLook = (st, pos, target, fov) => { const o = window.__coverCam; return o ? st.look(o.pos, o.target, o.fov) : st.look(pos, target, fov); };
 SCENES.__cover = {
   bars: () => 0,
   glow: 0.18,
   look() { return 'saturate(1.18) brightness(1.02)'; },
   frame() {
-    const st = coverFrame();
-    st.look([4.6, 6.3, 12.4], [-1.6, 5.6, 18.4], 38);
+    const st = coverFrame(0.3);
+    coverLook(st, [-1.2, 3.4, 9.6], [1.9, 1.5, -1.6], 36);
     return st;
   },
   overlay(g) {
@@ -1076,14 +1078,14 @@ SCENES.__cover = {
     O.txt(g, '到底是谁发明的？', 116, 740, { size: 104, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 6, shadowBlur: 30, shadowColor: 'rgba(0,0,0,0.6)' });
   },
 };
-// 4:3：只用画面中间 1440 宽（render.mjs 导出时裁掉两边）；上面是天空和片名，下面是笼子碎开
+// 4:3：只用画面中间 1440 宽（render.mjs 导出时裁掉两边）；上面是天空和片名，下面是这一剑
 SCENES.__cover43 = {
   bars: () => 0,
   glow: 0.18,
   look() { return 'saturate(1.18) brightness(1.02)'; },
   frame() {
-    const st = coverFrame();
-    st.look([3.6, 5.0, 13.0], [0.4, 6.6, 17.6], 40);
+    const st = coverFrame(0.26);
+    coverLook(st, [1.6, 3.4, 9.8], [4.6, 3.8, 0.5], 40);
     return st;
   },
   overlay(g) {

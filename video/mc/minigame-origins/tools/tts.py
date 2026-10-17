@@ -271,6 +271,13 @@ def srt_time(t):
     return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
 
 
+def cache_key(say, voice, take):
+    """同一句话 + 同一套声音设置 + 同一个 take 才算命中缓存。replace（只影响 say，say 已经在键里）和
+    candidates（只影响挑哪一遍）不算声音设置，改了它们不用把整片重念一遍。"""
+    v = {k: x for k, x in voice.items() if k not in ('replace', 'candidates')}
+    return hashlib.sha1(json.dumps([say, v, take], ensure_ascii=False).encode()).hexdigest()[:12]
+
+
 def say_text(line, voice):
     eng = voice.get('engine')
     return qwen_text(line) if eng == 'qwen' else zipvoice_text(line, voice) if eng == 'zipvoice' else line.get('say', line['sub'])
@@ -292,8 +299,11 @@ def main():
     for scene in script['scenes']:
         for line in scene['lines']:
             say = say_text(line, voice)
-            key = hashlib.sha1(json.dumps([say, voice, line.get('take', 0)], ensure_ascii=False).encode()).hexdigest()[:12]
-            path = os.path.join(cache_dir, f"{line['id']}-{key}.wav")
+            key = cache_key(say, voice, line.get('take', 0))
+            # 缓存用 FLAC（无损、体积小）：ZipVoice 每次念得都不一样，EP02 起把挑好的每一句提交进仓库，以后只改一句时其余句子原样复用
+            path = os.path.join(cache_dir, f"{line['id']}-{key}.flac")
+            if not os.path.exists(path) and os.path.exists(path[:-5] + '.wav'):
+                path = path[:-5] + '.wav'
             paths[line['id']] = path
             if force or not os.path.exists(path):
                 todo.append((line, say, path))
@@ -338,6 +348,7 @@ def main():
 
     data = os.path.join(epdir, 'data')
     sf.write(os.path.join(data, 'narration.wav'), narration, SR)
+    sf.write(os.path.join(data, 'narration.flac'), narration, SR)
     tl = {'title': script['title'], 'duration': duration, 'fps': 30, 'scenes': scenes, 'lines': lines}
     json.dump(tl, open(os.path.join(data, 'timeline.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     with open(os.path.join(data, 'timeline.js'), 'w', encoding='utf-8') as f:

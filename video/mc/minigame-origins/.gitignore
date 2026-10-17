@@ -6,3 +6,5 @@ __pycache__/
 */out/qa*.jpg
 */data/tts/
 */data/*.wav
+# EP02 起每句旁白（FLAC）随仓库提交，见 tools/tts.py
+!ep02-skywars/data/tts/
