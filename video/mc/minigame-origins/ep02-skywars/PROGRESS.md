@@ -39,8 +39,8 @@
 ## 进度
 
 - [x] 读懂 EP01 的全部代码与流程（见上）
-- [ ] 史料检索 → `facts.md`
-- [ ] 分镜旁白 → `script.json`
+- [x] 史料检索 → `facts.md`（18 条时间线 + 没采用的说法；SkyWars 插件仓库的提交记录做了一手核对）
+- [x] 分镜旁白 → `script.json`（9 个场景、39 句，约 1200 字；故事线见下）
 - [ ] 配音 → `data/timeline.json`、`out/subtitles.srt`
 - [ ] 3D 场景 → `src/scenes.js`（其余模块从 EP01 复制）
 - [ ] 音效点、混音 → `assets/audio/mix.m4a`
@@ -48,6 +48,16 @@
 - [ ] 逐帧渲染 → 编码 → `out/ep02-skywars-1080p.mp4`
 - [ ] `publish.md`、联系表检查
 
+## 故事线（script.json）
+
+cold 冷开场（一局空岛战争：倒数、笼子碎、开箱、搭路、打下虚空）→ title 片名 →
+skyblock（2011 Noobcrew 的 Skyblock，中文叫空岛生存）→ name（2012 年的 Sky Wars 只是同名，按作者说法更像起床战争）→
+warriors（2013.03 SwipeShot 的 Skyblock Warriors：四座空岛四支队伍；上过 Reddit 首页；求人做插件）→
+plugin（2013.07 开源插件 SkyWars：让 Skyblock Warriors 自动运行；SkyWars 就是缩写）→
+hypixel（2015.06 上线、据说一个多星期做完；超级模式；每月约 190 万玩家）→
+china（2017.07 Hypixel 中国版首批就有空岛战争；天空战争/岛屿战争/空岛战争；2020 停运）→ ending（不是某一个人；评论区提问）
+
 ## 下一步
 
-继续检索空岛战争的史料（见 `facts.md` 草稿）。
+配音：装 sherpa-onnx，下载 ZipVoice 和 SenseVoice 模型（GitHub Releases），在 `tools/tts.py` 里加 zipvoice 引擎，
+用 EP01 的 `narrator_ref.wav` 做参考音色，合成后回听校对，生成 `data/timeline.json`。
